@@ -1,0 +1,242 @@
+"""Fuentes de noticias y reglas de clasificacion.
+
+Cada fuente: nombre, url, tipo ("rss" o "hn") y una categoria "pista"
+que suma puntos si las palabras clave no deciden claramente.
+Anadir una fuente = anadir una linea aqui.
+"""
+
+def gnews(query, lang="en"):
+    """Busqueda de Google News como RSS (util para noticias economicas)."""
+    from urllib.parse import quote
+    hl, gl, ceid = ("es", "ES", "ES:es") if lang == "es" else ("en-US", "US", "US:en")
+    return f"https://news.google.com/rss/search?q={quote(query)}+when:2d&hl={hl}&gl={gl}&ceid={ceid}"
+
+
+SOURCES = [
+    # --- General tech ---
+    {"name": "Hacker News", "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=60", "type": "hn", "hint": None, "strict": True},
+    {"name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "type": "rss", "hint": None, "strict": True},
+    {"name": "The Verge", "url": "https://www.theverge.com/rss/index.xml", "type": "rss", "hint": None, "strict": True},
+    {"name": "TechCrunch", "url": "https://techcrunch.com/feed/", "type": "rss", "hint": None, "strict": True},
+    {"name": "The Register", "url": "https://www.theregister.com/headlines.atom", "type": "rss", "hint": None, "strict": True},
+    # --- Hardware / chips / GPUs ---
+    {"name": "Tom's Hardware", "url": "https://www.tomshardware.com/feeds/all", "type": "rss", "hint": "chips"},
+    {"name": "Phoronix", "url": "https://www.phoronix.com/rss.php", "type": "rss", "hint": "chips"},
+    {"name": "ServeTheHome", "url": "https://www.servethehome.com/feed/", "type": "rss", "hint": "chips"},
+    # --- IA ---
+    {"name": "MIT Tech Review IA", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "type": "rss", "hint": "ia"},
+    {"name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "type": "rss", "hint": "ia"},
+    {"name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "type": "rss", "hint": "ia"},
+    {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/", "type": "rss", "hint": "ia", "limit": 10},
+    # --- Papers (lo que la comunidad esta leyendo) ---
+    {"name": "HF Daily Papers", "url": "https://huggingface.co/api/daily_papers?limit=50", "type": "hfpapers", "hint": "ciencia", "kind": "paper", "limit": 25},
+    {"name": "arXiv cs.AI", "url": "https://rss.arxiv.org/rss/cs.AI", "type": "rss", "hint": "ciencia", "kind": "paper", "limit": 8},
+    {"name": "arXiv cs.CR", "url": "https://rss.arxiv.org/rss/cs.CR", "type": "rss", "hint": "ciencia", "kind": "paper", "limit": 5},
+    # --- Lanzamientos ---
+    {"name": "Show HN", "url": "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=points%3E40&hitsPerPage=20", "type": "hn", "hint": "software", "kind": "lanzamiento"},
+    # --- Software / dev ---
+    {"name": "GitHub Blog", "url": "https://github.blog/feed/", "type": "rss", "hint": "software"},
+    {"name": "InfoQ", "url": "https://feed.infoq.com/", "type": "rss", "hint": "software"},
+    # --- Seguridad ---
+    {"name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "type": "rss", "hint": "seguridad"},
+    {"name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "type": "rss", "hint": "seguridad"},
+    {"name": "Krebs on Security", "url": "https://krebsonsecurity.com/feed/", "type": "rss", "hint": "seguridad"},
+    # --- Mercados y negocio ---
+    {"name": "CNBC Tech", "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html", "type": "rss", "hint": "mercados", "strict": True},
+    {"name": "Google News: bolsa tech", "url": gnews("Nvidia OR AMD OR Intel OR TSMC OR Apple OR Microsoft stock shares"), "type": "rss", "hint": "mercados", "limit": 40},
+    {"name": "Google News: IA negocio", "url": gnews("AI startup funding OR valuation OR acquisition"), "type": "rss", "hint": "mercados", "limit": 30},
+]
+
+# "strict": True -> de esa fuente solo entran noticias que encajan en alguna
+# categoria (evita el ruido de medios generalistas).
+
+# Titulos que se descartan siempre (ofertas, reviews de cine...).
+BLOCKLIST = [
+    "cyber monday", "black friday", "deal", "deals", "ofertas", "oferta", "descuento", "descuentos",
+    "chollo", "get $", "down to $", "lowest in months", "drop to $", "drops to $", "prediction:", "stock to buy", "stocks to buy", "should you buy", "buy now", "worth by 20", "invested in", "millionaire", "dividend", "cramer", "price target", "falls to $", "drops to $", "lego", "gameplay", "goty", "nominados", "dlc", "season pass", "discount", "discounts", "% off", "$100 off", "$50 off", "record low", "how to ", "cómo ", "all-time low", "mínimo histórico", "sale", "on sale", "lowest price", "price drop", "rebajas", "save $", "gift guide", "gifts", "regalos", "review: ", "trailer",
+]
+
+SOURCES += [
+    # --- Mas medios generalistas (strict: solo lo que encaja en una seccion) ---
+    {"name": "Engadget", "url": "https://www.engadget.com/rss.xml", "type": "rss", "hint": None, "strict": True},
+    {"name": "Wired", "url": "https://www.wired.com/feed/rss", "type": "rss", "hint": None, "strict": True},
+    {"name": "The Next Web", "url": "https://thenextweb.com/feed", "type": "rss", "hint": None, "strict": True},
+    {"name": "ZDNet", "url": "https://www.zdnet.com/news/rss.xml", "type": "rss", "hint": None, "strict": True},
+    # --- Hardware ---
+    {"name": "TechPowerUp", "url": "https://www.techpowerup.com/rss/news", "type": "rss", "hint": "chips"},
+    {"name": "Notebookcheck", "url": "https://www.notebookcheck.net/News.152.100.html?&ns_feeds=1", "type": "rss", "hint": "gadgets", "strict": True},
+    {"name": "HotHardware", "url": "https://hothardware.com/rss/news.aspx", "type": "rss", "hint": "chips"},
+    {"name": "Hackaday", "url": "https://hackaday.com/blog/feed/", "type": "rss", "hint": "chips"},
+    {"name": "SemiAnalysis", "url": "https://semianalysis.com/feed/", "type": "rss", "hint": "chips"},
+    {"name": "NVIDIA Blog", "url": "https://blogs.nvidia.com/feed/", "type": "rss", "hint": "gpu"},
+    # --- Moviles ---
+    {"name": "9to5Mac", "url": "https://9to5mac.com/feed/", "type": "rss", "hint": "gadgets"},
+    {"name": "9to5Google", "url": "https://9to5google.com/feed/", "type": "rss", "hint": "gadgets"},
+    {"name": "Android Authority", "url": "https://www.androidauthority.com/feed/", "type": "rss", "hint": "gadgets"},
+    # --- IA ---
+    {"name": "The Decoder", "url": "https://the-decoder.com/feed/", "type": "rss", "hint": "ia"},
+    {"name": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/", "type": "rss", "hint": "ia"},
+    {"name": "Import AI", "url": "https://importai.substack.com/feed", "type": "rss", "hint": "ia"},
+    {"name": "Latent Space", "url": "https://www.latent.space/feed", "type": "rss", "hint": "ia"},
+    # --- Software / dev ---
+    {"name": "Lobsters", "url": "https://lobste.rs/rss", "type": "rss", "hint": "software"},
+    {"name": "LWN", "url": "https://lwn.net/headlines/rss", "type": "rss", "hint": "software"},
+    {"name": "AWS News", "url": "https://aws.amazon.com/blogs/aws/feed/", "type": "rss", "hint": "software"},
+    {"name": "Cloudflare Blog", "url": "https://blog.cloudflare.com/rss/", "type": "rss", "hint": "software"},
+    # --- Seguridad ---
+    {"name": "SecurityWeek", "url": "https://www.securityweek.com/feed/", "type": "rss", "hint": "seguridad"},
+    {"name": "Dark Reading", "url": "https://www.darkreading.com/rss.xml", "type": "rss", "hint": "seguridad"},
+    # --- Mercados ---
+    {"name": "Stratechery", "url": "https://stratechery.com/feed/", "type": "rss", "hint": "mercados"},
+]
+
+# Releases: ultima version estable de herramientas que usa medio sector.
+RELEASE_REPOS = [
+    "pytorch/pytorch", "huggingface/transformers","vllm-project/vllm", "ollama/ollama",
+    "openai/codex", "anthropics/claude-code", "microsoft/vscode", "rust-lang/rust", "nodejs/node",
+    "denoland/deno", "oven-sh/bun", "astral-sh/uv", "facebook/react", "vercel/next.js", "kubernetes/kubernetes",
+    "docker/compose", "tensorflow/tensorflow", "langchain-ai/langchain", "microsoft/TypeScript", "godotengine/godot",
+    "neovim/neovim", "postgres/postgres", "home-assistant/core",
+]
+SOURCES += [
+    {"name": f"GitHub · {r}", "url": f"https://github.com/{r}/releases.atom", "type": "release", "repo": r,
+     "hint": "software", "kind": "release", "limit": 1}
+    for r in RELEASE_REPOS
+]
+
+# Google News trae de todo: solo se aceptan sus noticias de estos medios
+# (fuera webs de "acciones para comprar", cripto y agregadores).
+GNEWS_ALLOW = {
+    "Reuters", "Bloomberg", "Bloomberg.com", "CNBC", "Financial Times", "The Wall Street Journal", "WSJ",
+    "The New York Times", "The Washington Post", "Axios", "Fortune", "Business Insider", "The Information",
+    "Forbes", "The Economist", "Nikkei Asia", "South China Morning Post", "The Guardian", "BBC", "AP News",
+    "TechCrunch", "The Verge", "Ars Technica", "Wired", "Engadget", "VentureBeat", "ZDNET", "ZDNet",
+    "Tom's Hardware", "TechPowerUp", "Notebookcheck", "PCWorld", "PC Gamer",
+    "AnandTech", "The Register", "Digital Trends", "Yahoo Tech", "Gizmodo", "9to5Mac", "MacRumors",
+    }
+
+# Fuentes especializadas: su seccion "pista" vale tanto como una palabra clave
+# (una release de ollama o un post de LWN son de su seccion aunque el titulo no lo diga).
+SPECIALIST = {
+    "Phoronix", "ServeTheHome", "SemiAnalysis", "NVIDIA Blog", "MIT Tech Review IA", "Hugging Face Blog",
+    "OpenAI News", "Simon Willison", "The Decoder", "Google AI Blog", "Import AI", "Latent Space",
+    "GitHub Blog", "InfoQ", "Lobsters", "LWN", "AWS News", "Cloudflare Blog", "Show HN",
+    "BleepingComputer", "The Hacker News", "Krebs on Security", "SecurityWeek", "Dark Reading", "Una al día",
+    "HF Daily Papers", "arXiv cs.AI", "arXiv cs.CR", "Stratechery",
+}
+for _s in SOURCES:
+    _s["hint_weight"] = 3 if (_s["name"] in SPECIALIST or _s.get("kind") in ("release", "paper")) else 2
+
+# Transparencia: que tipo de fuente es cada una. Se muestra al usuario en la web.
+TIER_INFO = {
+    "newsroom": ("Newsrooms", "Tech publications with editors and a corrections policy."),
+    "official": ("Official", "Announcements from the company or project itself, including GitHub releases."),
+    "research": ("Research", "Papers from arXiv and the Hugging Face daily papers list. Not peer-reviewed yet."),
+    "expert": ("Expert writers", "Independent analysts and engineers with a long public track record."),
+    "community": ("Community-voted", "Links that developers vote up. The story itself comes from the linked site."),
+}
+TIERS = {
+    "official": ["Hugging Face Blog", "OpenAI News", "GitHub Blog", "NVIDIA Blog", "Google AI Blog", "AWS News",
+                 "Cloudflare Blog"],
+    "research": ["HF Daily Papers", "arXiv cs.AI", "arXiv cs.CR"],
+    "expert": ["Simon Willison", "Krebs on Security", "SemiAnalysis", "Import AI", "Latent Space", "Stratechery"],
+    "community": ["Hacker News", "Show HN", "Lobsters"],
+}
+# Pagina principal de cada fuente (cuando no se deduce de la URL del feed).
+HOME = {
+    "Hacker News": "https://news.ycombinator.com", "Show HN": "https://news.ycombinator.com/show",
+    "HF Daily Papers": "https://huggingface.co/papers", "arXiv cs.AI": "https://arxiv.org/list/cs.AI/recent",
+    "arXiv cs.CR": "https://arxiv.org/list/cs.CR/recent", "The Hacker News": "https://thehackernews.com",
+    "Ars Technica": "https://arstechnica.com", "CNBC Tech": "https://www.cnbc.com/technology/",
+    "Google News: bolsa tech": "https://news.google.com", "Google News: IA negocio": "https://news.google.com",
+    "MIT Tech Review IA": "https://www.technologyreview.com", "Notebookcheck": "https://www.notebookcheck.net",
+    "InfoQ": "https://www.infoq.com", "Google AI Blog": "https://blog.google/technology/ai/",
+    "AWS News": "https://aws.amazon.com/blogs/aws/", "Import AI": "https://importai.substack.com",
+}
+for _s in SOURCES:
+    _s["tier"] = next((t for t, names in TIERS.items() if _s["name"] in names),
+                      "official" if _s["type"] == "release" else "newsroom")
+
+# Categorias en el orden en que se muestran en la web.
+CATEGORIES = {
+    "ia":        {"label": "Inteligencia Artificial"},
+    "chips":     {"label": "Chips y CPUs"},
+    "gpu":       {"label": "Gráficas (GPU)"},
+    "mercados":  {"label": "Mercados y negocio"},
+    "software":  {"label": "Software y Dev"},
+    "seguridad": {"label": "Ciberseguridad"},
+    "gadgets":   {"label": "Móviles y gadgets"},
+    "ciencia":   {"label": "Papers e investigación"},
+    "otros":     {"label": "Otros"},
+}
+
+# Palabras que restan puntos: si aparecen en el titulo, la noticia no es de esa
+# seccion aunque coincida otra palabra clave.
+NEGATIVE = {
+    "chips": ["word processor", "food processor", "potato chips", "chocolate chips"],
+    "software": ["horror", "adventure game"],
+    "gadgets": ["mod", "speedrun"],
+}
+# Videojuegos, cine y series: restan en todas las secciones (no es noticia de informatica).
+NEGATIVE_ALL = [
+    "gameplay", "footage", "trailer", "goty", "nominados", "videojuego", "videojuegos", "sequel", "remake",
+    "star wars", "marvel", "netflix series", "season 2", "season 3", "episode", "counter-strike",
+    "boss fight", "open-world", "open world",
+]
+
+# Palabras clave (minusculas). Se busca palabra completa en titulo + resumen.
+# Titulo cuenta x3. Puntuacion minima para entrar en una categoria: 2.
+KEYWORDS = {
+    "ia": [
+        "ai", "ia", "artificial intelligence", "inteligencia artificial", "llm", "llms", "gpt", "chatgpt",
+        "openai", "anthropic", "claude", "gemini", "deepmind", "mistral", "llama", "copilot", "machine learning",
+        "deep learning", "neural", "transformer", "agent", "agents", "agentic", "diffusion", "generative",
+        "hugging face", "inference", "training run", "model weights", "rag", "multimodal", "xai", "grok",
+        "deepseek", "qwen", "agi", "chatbot", "prompt",
+    ],
+    "chips": [
+        "cpu", "cpus", "processor", "procesador", "chip", "chips", "semiconductor", "semiconductors",
+        "semiconductores", "tsmc", "intel", "amd", "arm", "risc-v", "qualcomm", "snapdragon", "apple silicon",
+        "m4", "m5", "ryzen", "epyc", "xeon", "core ultra", "foundry", "wafer", "nm", "2nm", "3nm", "18a",
+        "lithography", "asml", "euv", "samsung foundry", "broadcom", "micron", "hbm", "dram", "nand", "ssd",
+        "motherboard", "chipset", "datacenter", "data center", "server", "servers", "tpu", "npu",
+    ],
+    "gpu": [
+        "gpu", "gpus", "graphics card", "tarjeta gráfica", "gráfica", "gráficas", "geforce", "rtx", "radeon",
+        "rx", "arc", "nvidia", "cuda", "blackwell", "rubin", "hopper", "h100", "h200", "b200", "gb200",
+        "rdna", "dlss", "fsr", "ray tracing", "vram",
+    ],
+    "mercados": [
+        "jensen huang", "crypto", "bitcoin", "congress", "congreso", "stock", "stocks", "shares", "share price", "market cap", "valuation", "investors", "investor",
+        "earnings", "revenue", "profit", "quarter", "quarterly", "q1", "q2", "q3", "q4", "nasdaq", "s&p",
+        "wall street", "ipo", "acquisition", "acquires", "acquire", "merger", "funding", "raises", "billion",
+        "trillion", "layoffs", "despidos", "bolsa", "acciones", "inversores", "valoración", "beneficios",
+        "ingresos", "resultados", "adquisición", "tariff", "tariffs", "aranceles", "export controls",
+        "antitrust", "lawsuit", "multa", "regulation", "regulación", "ftc", "eu commission",
+        "comisión europea", "selloff", "plunge", "plunges", "soars", "rally", "desploma", "dispara", "bubble",
+        "burbuja", "ceo", "startup", "series a", "series b", "unicorn",
+    ],
+    "software": [
+        "s3", "css", "protocol", "compilers", "browsers", "language", "lenguaje", "userland", "failover", "snaps", "software", "developer", "developers", "programming", "programación", "programmer", "github", "gitlab",
+        "open source", "código abierto", "linux", "kernel", "windows", "macos", "ios", "android", "python",
+        "javascript", "typescript", "rust", "java", "kotlin", "swift", "c++", "framework", "library",
+        "api", "sdk", "actualización", "browser", "navegador", "chrome",
+        "firefox", "database", "postgres", "kubernetes", "docker", "cloud", "aws", "azure", "devops", "ide",
+        "vscode", "compiler", "npm", "pypi",
+    ],
+    "seguridad": [
+        "kev", "known exploited", "flaw", "flaws", "breached", "hackeo", "password", "passwords", "contraseñas", "two-factor", "2fa", "security", "seguridad", "vulnerability", "vulnerabilidad", "cve", "exploit", "exploited", "zero-day",
+        "0-day", "malware", "ransomware", "phishing", "breach", "hack", "hacked", "hackers", "hacker",
+        "ciberataque", "cyberattack", "attack", "backdoor", "botnet", "patch", "parche", "leak", "filtración",
+        "data breach", "spyware", "trojan", "apt", "cisa", "infostealer", "ddos",
+    ],
+    "gadgets": [
+        "esim", "wifi", "wi-fi", "wifi 7", "router", "earbuds", "power bank", "kindle", "tvs", "televisores", "buds", "altavoz", "gopro", "starlink", "iphone", "ipad", "pixel", "galaxy", "smartphone", "móvil", "phone", "watch", "smartwatch", "headphones",
+        "airpods", "laptop", "portátil", "macbook", "tablet", "vision pro", "vr", "headset", "wearable",
+        "console", "consola", "playstation", "xbox", "steam deck", "camera", "gadget",
+    ],
+    "ciencia": [
+        "paper", "research", "researchers", "investigación", "study", "estudio", "arxiv", "quantum", "cuántica",
+        "qubit", "qubits", "benchmark", "dataset", "university", "universidad",
+    ],
+}

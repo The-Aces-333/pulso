@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-11-29T23:50:36.030Z",
+        "reason": "user confirmed: asked for a 'teletipo de última hora' (breaking-news ticker) on 2026-11-30; pauses on hover/focus, static under reduced motion"
+      }
+    ]
+  }
+}

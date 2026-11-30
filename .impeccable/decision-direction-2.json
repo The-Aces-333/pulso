@@ -1,0 +1,99 @@
+{
+  "title": "Elige el mundo visual de la web (más atrevido)",
+  "question": "Nueva mano, solo formas atrevidas. Lidera el campo de datos en blanco y negro. Quédatelo, elige una alternativa o vuelve a sortear.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "catalogId": "ikeda-datamatics",
+      "label": "Campo de datos (Ikeda)",
+      "kicker": "EL SORTEO",
+      "lineage": "Ryoji Ikeda, datamatics: códigos de barras y retículas de datos en blanco y negro puro",
+      "thesis": "El día entero convertido en un código de barras: cada noticia es una barra fina colocada en su minuto exacto, y las que cubren más medios son más gruesas. Arriba, el campo de datos; debajo, la lectura en blanco y negro puro.",
+      "palette": ["#000000", "#FFFFFF"],
+      "materials": ["solo blanco y negro puros, sin grises ni color", "barras de 1 px nítidas", "cifras monoespaciadas en columnas", "inversión de pantalla completa como único efecto"],
+      "viewport": "Banda negra a sangre con el código de barras de las últimas 24 h (una barra por noticia, real y navegable) y una columna de cifras en el margen: total, lanzamientos, papers y la hora. Al pasar por una barra se invierte su columna y aparece el titular. Debajo, la columna de lectura blanca con los titulares en una grotesca y las secciones como bandas de datos.",
+      "risk": "Sin color, las secciones se distinguen por posición y por etiqueta, no por tono; si la tipografía de lectura flojea, parece una instalación de arte en vez de un lector de noticias.",
+      "raised": [
+        {"from": "graphic-worlds-publishing-expedition-ice-press", "raise": "Cada ejecución del robot es un número de edición: «Nº 2611-06 · 06:00 UTC», y la web se navega por ediciones."},
+        {"from": "rivers-tides-ocean-depths-mesophotic-deep-dive", "raise": "Un solo eje (el tiempo) ordena todo: el código de barras y la lista comparten la misma hora."},
+        {"from": "design-canon-bauhaus-foundation-workshop", "raise": "Cada recurso tiene un papel fijo: la inversión solo marca lo activo, el grosor de barra solo indica cobertura."}
+      ]
+    },
+    {
+      "id": "challenger-emission",
+      "kind": "challenger",
+      "catalogId": "operate-c-emission-line-rail",
+      "label": "Espectro de emisión",
+      "verdict": "competitive",
+      "lineage": "espectrogramas de laboratorio sobre caja de luz",
+      "thesis": "Cada sección es una línea de emisión de un color (8 secciones, 8 longitudes de onda) sobre un fondo carbón; cada noticia es una línea fina en su hora. El estado se marca con la forma de la línea: continua si es nueva, discontinua si ya la has visto, doble si es tendencia.",
+      "palette": ["#1C1D1F", "#E8E4DA", "#7A5CFF", "#3D6BFF", "#00C2E0", "#5BD35B", "#FFD500", "#FF8A00", "#FF3B30"],
+      "materials": ["fondo carbón con bandas", "líneas de 1 px de color", "una sola grotesca a un solo tamaño"],
+      "viewport": "Un riel horizontal descentrado con las 24 h; encima, el espectro con una línea por noticia coloreada según su sección. Al elegir una sección, su línea crece en una placa grande con los titulares.",
+      "case": "Gana en claridad porque el color dice la sección; la identificación es parecida a la del campo de datos.",
+      "risk": "El fondo oscuro con líneas finas de color puede acabar pareciéndose al tópico de 'panel oscuro con neón'."
+    },
+    {
+      "id": "challenger-quotes",
+      "kind": "challenger",
+      "catalogId": "textiles-weave-drape-fashion-industrial-quote-grammar",
+      "label": "Etiquetas industriales entre comillas",
+      "verdict": "competitive",
+      "lineage": "streetwear industrial: comillas rectas, bridas naranjas, franjas de peligro",
+      "thesis": "Todo se llama por su nombre literal entre comillas: \"AI\", \"GPUS\", \"LAUNCH\". La noticia activa lleva una brida naranja; lo que ya has visto queda tachado con franja diagonal.",
+      "palette": ["#FFFFFF", "#0A0A0A", "#FF6B00"],
+      "materials": ["mayúsculas industriales entre comillas", "placas de etiqueta cuadradas", "franjas a 45°", "brida naranja"],
+      "viewport": "\"TECH NEWS\" en mayúsculas gigantes entre comillas, una franja de peligro bajo la noticia más cubierta y las secciones como placas etiquetadas.",
+      "case": "Muy clara de navegar porque cada zona dice lo que es, pero el mundo de la moda pega menos con un público de informática.",
+      "risk": "Si se repiten las comillas en todo, cansa y parece una marca de ropa."
+    },
+    {
+      "id": "challenger-dive",
+      "kind": "challenger",
+      "catalogId": "rivers-tides-ocean-depths-mesophotic-deep-dive",
+      "label": "Inmersión profunda",
+      "verdict": "declined",
+      "lineage": "buceo técnico en pared volcánica",
+      "palette": ["#06142B", "#38D9F5", "#FFFFFF"],
+      "materials": ["azul abisal", "nieve marina"],
+      "case": "Precioso, pero bajar por profundidad no ayuda a encontrar noticias.",
+      "kept": "Un solo eje gobierna toda la página."
+    },
+    {
+      "id": "challenger-bauhaus",
+      "kind": "challenger",
+      "catalogId": "design-canon-bauhaus-foundation-workshop",
+      "label": "Taller Bauhaus",
+      "verdict": "declined",
+      "lineage": "curso preliminar de la Bauhaus",
+      "palette": ["#FFFFFF", "#111111", "#E53935", "#FDD835", "#1E40AF"],
+      "materials": ["círculo, cuadrado y triángulo"],
+      "case": "Muy visto y sin relación con la informática.",
+      "kept": "Cada recurso con un único papel."
+    },
+    {
+      "id": "challenger-ice",
+      "kind": "challenger",
+      "catalogId": "graphic-worlds-publishing-expedition-ice-press",
+      "label": "Periódico impreso en el hielo",
+      "verdict": "declined",
+      "lineage": "prensa de expediciones polares",
+      "palette": ["#EDE6D6", "#141414"],
+      "materials": ["tinta negra", "papel de trapo"],
+      "case": "Acaba en el tópico de papel crema y periódico antiguo.",
+      "kept": "La navegación por número de edición."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "El estándar del sector",
+    "thesis": "Como Techmeme o Hacker News: una lista densa de titulares agrupados, fondo blanco, un color de enlace y nada más, hecha con mucho oficio.",
+    "palette": ["#FFFFFF", "#1A1A1A", "#1A0DAB", "#767676"],
+    "materials": ["lista densa", "titulares agrupados", "tipografía del sistema"],
+    "viewport": "Logotipo pequeño, pestañas de sección y la lista de titulares agrupados empezando arriba del todo.",
+    "risk": "Funciona, pero en LinkedIn no destaca: se parece a lo que ya existe."
+  }
+}

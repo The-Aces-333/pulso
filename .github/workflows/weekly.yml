@@ -1,0 +1,45 @@
+name: Weekly email
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"     # Mondays 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "Send it for real (otherwise only builds the preview)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Download this week's stories from the live site
+        run: |
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/weekly.json" -o site/weekly.json
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o site/data.json || true
+
+      - name: Build and send
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send }}" = "true" ]; then
+            python weekly.py --send
+          else
+            python weekly.py
+          fi
+          cat weekly-preview.md

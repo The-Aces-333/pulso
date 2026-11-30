@@ -1,0 +1,166 @@
+"""El email semanal de Pulso.
+
+- update_store(): en cada ejecucion (cada 3 h) guarda en site/weekly.json las
+  noticias que podrian entrar en el resumen de la semana (7 dias).
+- build_digest(): elige las 10 de la semana y escribe el email en Markdown.
+- python weekly.py --send : crea el email en Buttondown y lo envia
+  (necesita BUTTONDOWN_API_KEY). Sin --send solo escribe una vista previa.
+
+Solo libreria estandar.
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+SITE = Path(__file__).parent / "site"
+STORE = SITE / "weekly.json"
+DAYS = 7
+TOP = 10
+PER_SECTION = 3
+API = "https://api.buttondown.com/v1"
+LABEL = {"ia": "AI", "chips": "Chips & CPUs", "gpu": "GPUs", "mercados": "Markets", "software": "Software & dev",
+         "seguridad": "Security", "gadgets": "Devices", "ciencia": "Research", "otros": "Other"}
+
+
+def _score(it):
+    return (len(it["sources"]), it.get("heat", 0) + (0 if it.get("kind") == "noticia" else 12))
+
+
+def candidates(items, keep=40):
+    """Las noticias de una ejecucion que merecen optar al resumen semanal."""
+    on_topic = [it for it in items if it.get("categories") != ["otros"]]
+    return sorted(on_topic, key=_score, reverse=True)[:keep]
+
+
+def update_store(items, now, path=STORE):
+    """Mezcla los candidatos de esta ejecucion con los de la semana y borra lo de hace mas de 7 dias."""
+    try:
+        store = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        store = {"items": {}}
+    cutoff = now - timedelta(days=DAYS)
+    kept = {u: it for u, it in store.get("items", {}).items() if datetime.fromisoformat(it["date"]) >= cutoff}
+    for it in candidates(items):
+        if datetime.fromisoformat(it["date"]) < cutoff:
+            continue
+        old = kept.get(it["url"], {})
+        merged = dict(old, **{k: it[k] for k in ("title", "url", "date", "sources", "categories", "kind", "heat")})
+        for k in ("summary", "context"):
+            if it.get(k) or old.get(k):
+                merged[k] = it.get(k) or old.get(k)
+        kept[it["url"]] = merged
+    path.write_text(json.dumps({"updated": now.isoformat(), "items": kept}, ensure_ascii=False, indent=0), encoding="utf-8")
+    return len(kept)
+
+
+def pick_week(store_items):
+    """Las 10 de la semana: mas medios primero, maximo 3 por seccion, prefiriendo las que traen explicacion."""
+    pool = sorted(store_items, key=lambda it: (bool(it.get("context") or it.get("summary")),) + _score(it), reverse=True)
+    per, out = {}, []
+    for it in pool:
+        c = it["categories"][0]
+        if per.get(c, 0) >= PER_SECTION:
+            continue
+        per[c] = per.get(c, 0) + 1
+        out.append(it)
+        if len(out) == TOP:
+            break
+    # semana con pocas secciones: completar hasta 10 sin el tope por seccion
+    for it in pool:
+        if len(out) == TOP:
+            break
+        if it not in out:
+            out.append(it)
+    return sorted(out, key=_score, reverse=True)
+
+
+def build_digest(store_items, now, site_url, trends=None, glossary=None):
+    """Asunto y cuerpo (Markdown) del email semanal."""
+    week = pick_week(store_items)
+    start = (now - timedelta(days=DAYS)).strftime("%d %b")
+    end = now.strftime("%d %b %Y")
+    subject = f"Pulso weekly: {week[0]['title'][:70]}" if week else "Pulso weekly"
+    lines = [
+        f"**The week in tech, {start} – {end}.** The {len(week)} stories most outlets covered, explained in one line each.",
+        "",
+    ]
+    any_ai = False
+    for i, it in enumerate(week, 1):
+        note = it.get("context") or it.get("summary") or ""
+        any_ai |= bool(it.get("context"))
+        src = it["sources"][0]["name"]
+        more = f" and {len(it['sources']) - 1} more" if len(it["sources"]) > 1 else ""
+        section = LABEL.get(it["categories"][0], "")
+        lines += [f"### {i}. [{it['title']}]({it['url']})", ""]
+        if note:
+            lines += [note + (" *(AI note)*" if it.get("context") else ""), ""]
+        lines += [f"{section} · {src}{more}", ""]
+    if trends:
+        lines += ["---", "", "**Names in the news this week**", ""]
+        for t in trends[:6]:
+            g = (glossary or {}).get(t["term"].lower())
+            lines.append(f"- **{t['term']}**" + (f": {g['text']}" if g else ""))
+        lines.append("")
+    lines += ["---", "",
+              f"Every story links to the outlet that published it. The full list of sources is on [the site]({site_url}#sources)."]
+    if any_ai:
+        lines.append("Notes marked *AI note* are written by an AI model from the headline and summary and can be wrong.")
+    lines += ["", f"[Open today's Pulso]({site_url})"]
+    return subject, "\n".join(lines)
+
+
+def _call(method, path, key, body=None):
+    req = Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization": f"Token {key}", "Content-Type": "application/json", "User-Agent": "PulsoBot/1.0"})
+    with urlopen(req, timeout=30) as r:
+        raw = r.read()
+    return json.loads(raw) if raw else {}
+
+
+def send(subject, body, key):
+    """Crea el email como borrador y lo envia. Si el envio falla, el borrador queda en Buttondown."""
+    created = _call("POST", "/emails", key, {"subject": subject, "body": body, "status": "draft"})
+    email_id = created.get("id")
+    if not email_id:
+        raise RuntimeError(f"Buttondown did not return an email id: {created}")
+    try:
+        _call("POST", f"/emails/{email_id}/send-draft", key, {})
+    except HTTPError as e:
+        raise RuntimeError(f"Draft {email_id} created but sending failed (HTTP {e.code}); send it from the Buttondown dashboard") from e
+    return email_id
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--send", action="store_true", help="create and send the email in Buttondown")
+    args = ap.parse_args()
+    now = datetime.now(timezone.utc)
+    store = json.loads(STORE.read_text(encoding="utf-8"))["items"].values()
+    try:
+        data = json.loads((SITE / "data.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    site_url = os.environ.get("SITE_URL", "https://example.github.io/pulso/")
+    subject, body = build_digest(list(store), now, site_url, data.get("trends"), data.get("glossary"))
+    preview = SITE.parent / "weekly-preview.md"
+    preview.write_text(f"# {subject}\n\n{body}\n", encoding="utf-8")
+    print(f"preview -> {preview}")
+    if not args.send:
+        return
+    key = os.environ.get("BUTTONDOWN_API_KEY")
+    if not key:
+        print("No BUTTONDOWN_API_KEY: nothing sent")
+        return
+    try:
+        print(f"sent: email {send(subject, body, key)}")
+    except (RuntimeError, HTTPError, URLError) as e:
+        sys.exit(f"weekly email failed: {e}")
+
+
+if __name__ == "__main__":
+    main()

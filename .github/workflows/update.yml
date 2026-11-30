@@ -1,0 +1,84 @@
+name: Update news
+
+on:
+  schedule:
+    - cron: "15 */3 * * *"   # every 3 hours (UTC)
+  workflow_dispatch:          # "Run workflow" button to launch it by hand
+  push:
+    branches: [main]
+
+permissions:
+  contents: write   # only for the keepalive commit below
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover tests -v
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # The 72-hour history lives on the published site, not in git, so the
+      # repo does not grow by ~400 KB every 3 hours. First run: nothing to fetch.
+      - name: Restore history from the live site
+        run: |
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/data.json" -o site/data.json || echo "No previous data.json, starting fresh"
+          curl -fsSL "${{ steps.pages.outputs.base_url }}/weekly.json" -o site/weekly.json || echo "No previous weekly.json, starting fresh"
+
+      - name: Fetch, classify and add context
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}   # optional: without it the page has no AI context lines
+        run: python fetch.py
+
+      - name: Absolute URLs, repo link and optional visit counter
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}   # optional repo variable, e.g. "pulso" for pulso.goatcounter.com
+          BUTTONDOWN_USER: ${{ vars.BUTTONDOWN_USER }}     # optional repo variable: your Buttondown username, shows the subscribe forms
+        run: |
+          if [ -n "$BUTTONDOWN_USER" ]; then
+            sed -i "s#__BUTTONDOWN_USER__#$BUTTONDOWN_USER#g" site/index.html
+          fi
+          if [ -n "$GOATCOUNTER_CODE" ]; then
+            sed -i "s#</body>#<script data-goatcounter=\"https://$GOATCOUNTER_CODE.goatcounter.com/count\" async src=\"https://gc.zgo.at/count.js\"></script></body>#" site/index.html
+          fi
+          sed -i 's#content="og.png"#content="${{ steps.pages.outputs.base_url }}/og.png"#' site/index.html
+          sed -i 's#href="https://github.com/" id="repo-link"#href="${{ github.server_url }}/${{ github.repository }}" id="repo-link"#' site/index.html
+
+      # GitHub switches off scheduled workflows after 60 days without repo activity.
+      # The site no longer commits data, so leave an empty commit every ~50 days.
+      - name: Keep the schedule alive
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+            git config user.name "pulso-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "chore: keep the scheduled workflow alive [skip ci]"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

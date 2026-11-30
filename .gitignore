@@ -1,0 +1,13 @@
+__pycache__/
+.claude/
+.impeccable/review/
+.impeccable/mocks/
+# generated every run by the workflow; the live site keeps the history
+site/data.json
+site/feed.xml
+weekly-preview.md
+site/weekly.json
+
+# private research, not for the public repo
+founder/
+.impeccable/hook.cache.json

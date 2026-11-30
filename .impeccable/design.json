@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T01:00:00Z",
+  "title": "Design System: Pulso",
+  "extensions": {
+    "colorMeta": {
+      "ink-black": { "role": "neutral", "displayName": "Ink Black", "canonical": "#000000", "tonalRamp": ["#000000"], "note": "No ramp by rule: the system has two values only (The Two Values Rule)." },
+      "paper-white": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "tonalRamp": ["#ffffff"], "note": "No ramp by rule: the system has two values only (The Two Values Rule)." }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The lead headline only, one per page; balanced wrap." },
+      "headline": { "displayName": "Headline", "purpose": "Uppercase section heads in the reading column, 24px under 820px, ruled 2px below." },
+      "title": { "displayName": "Title", "purpose": "Ranked headlines; 18px under 820px. Runners-up use 19px (17px on phone)." },
+      "title-small": { "displayName": "Title Small", "purpose": "Timeline row headlines; weight 420 once seen." },
+      "body": { "displayName": "Body", "purpose": "Summaries, max 68ch; 15px clamped to two lines in the timeline." },
+      "body-lead": { "displayName": "Body Lead", "purpose": "Lead story summary, max 62ch; 16px under 820px." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "\"Pulso\" beside the barcode mark; the only extended-width setting." },
+      "numeral": { "displayName": "Numeral", "purpose": "Totals grid figures only; 26px under 820px." },
+      "label": { "displayName": "Label", "purpose": "Ranks, times, counts, filters, masthead meta, ticker. Sentence case; key figure in 600-700." },
+      "label-small": { "displayName": "Label Small", "purpose": "Item meta lines, totals captions, section-head notes." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ticker-belt", "value": "transform translateX(-50%) linear infinite, 7s per headline", "purpose": "Runs the latest-headlines belt; paused on hover or focus-within; removed under reduced motion." },
+      { "name": "blink-step", "value": "1.6s steps(1) infinite", "purpose": "The 7px square in the LATEST label; hard on/off, never a fade. Removed under reduced motion." },
+      { "name": "scroll-to-list", "value": "scrollIntoView smooth; auto under reduced motion", "purpose": "Band filters and trends scroll the reader to the list." }
+    ],
+    "breakpoints": [
+      { "name": "front-stack", "value": "1100px", "purpose": "Numbers column drops below the stories." },
+      { "name": "phone", "value": "820px", "purpose": "Strip wraps, runners stack, filter rail becomes a horizontal strip." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Filter Toggle",
+      "kind": "nav",
+      "refersTo": "toggle",
+      "description": "Section filter cell on the white reading column; hover and pressed invert.",
+      "html": "<ul class=\"ds-filters\"><li><button class=\"ds-toggle\" aria-pressed=\"true\"><span>All</span><span>286</span></button></li><li><button class=\"ds-toggle\"><span>AI</span><span>63</span></button></li><li><button class=\"ds-toggle\"><span>GPUs</span><span>67</span></button></li></ul>",
+      "css": ".ds-filters { list-style: none; margin: 0; padding: 0; width: 220px; border-top: 1px solid #000; background: #fff; } .ds-filters li { border-bottom: 1px solid #000; } .ds-toggle { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 7px 8px; color: #000; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-stretch: 87.5%; font-variant-numeric: tabular-nums; } .ds-toggle:hover, .ds-toggle[aria-pressed=\"true\"] { background: #000; color: #fff; } .ds-toggle:focus-visible { outline: 1px solid #000; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "toggle",
+      "description": "Window or kind selector as a hairline grid of centred cells.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"false\">6 h</button><button aria-pressed=\"true\">24 h</button><button aria-pressed=\"false\">72 h</button></div>",
+      "css": ".ds-seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 220px; border-top: 1px solid #000; border-left: 1px solid #000; background: #fff; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-stretch: 87.5%; } .ds-seg button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: center; padding: 7px 4px; color: #000; border-right: 1px solid #000; border-bottom: 1px solid #000; } .ds-seg button:hover, .ds-seg button[aria-pressed=\"true\"] { background: #000; color: #fff; } .ds-seg button:focus-visible { outline: 1px solid #000; outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Masthead search on the black band; focus inverts.",
+      "html": "<div class=\"ds-band\"><input class=\"ds-search\" type=\"search\" placeholder=\"Search stories\"></div>",
+      "css": ".ds-band { background: #000; padding: 12px; } .ds-search { width: 260px; height: 30px; padding: 0 10px; background: #000; color: #fff; border: 1px solid #fff; border-radius: 0; font: 13px 'Martian Mono', ui-monospace, Menlo, monospace; font-stretch: 87.5%; caret-color: #fff; } .ds-search::placeholder { color: #fff; opacity: 1; } .ds-search:focus { outline: none; background: #fff; color: #000; caret-color: #000; } .ds-search:focus::placeholder { color: #000; }"
+    },
+    {
+      "name": "Ticker",
+      "kind": "custom",
+      "refersTo": "ticker-label",
+      "description": "LATEST label with hard-step blinking square, then a running belt of timed headlines that pauses under the pointer.",
+      "html": "<div class=\"ds-ticker\"><span class=\"ds-lbl\"><i></i>LATEST</span><div class=\"ds-run\"><div class=\"ds-belt\"><a href=\"#\"><b>00:42</b><span>GIGABYTE introduces Radeon RX 9060 GAMING OC 8GB</span></a><a href=\"#\"><b>00:38</b><span>Release v2.4.0</span></a><a href=\"#\"><b>00:42</b><span>GIGABYTE introduces Radeon RX 9060 GAMING OC 8GB</span></a><a href=\"#\"><b>00:38</b><span>Release v2.4.0</span></a></div></div></div>",
+      "css": ".ds-ticker { display: flex; align-items: stretch; background: #000; color: #fff; border-bottom: 1px solid #fff; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-stretch: 87.5%; overflow: hidden; } .ds-lbl { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 18px; background: #fff; color: #000; font-weight: 700; } .ds-lbl i { width: 7px; height: 7px; background: #000; animation: ds-blink 1.6s steps(1) infinite; } @keyframes ds-blink { 50% { opacity: 0; } } .ds-run { flex: 1; min-width: 0; overflow: hidden; } .ds-belt { display: flex; width: max-content; animation: ds-belt 14s linear infinite; } .ds-ticker:hover .ds-belt, .ds-ticker:focus-within .ds-belt { animation-play-state: paused; } .ds-belt a { display: flex; gap: 12px; align-items: center; padding: 12px 22px; color: inherit; text-decoration: none; white-space: nowrap; border-right: 1px solid #fff; } .ds-belt a:hover, .ds-belt a:focus-visible { background: #fff; color: #000; outline: none; } .ds-belt b { font-weight: 600; } .ds-belt span { font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 550; } @keyframes ds-belt { to { transform: translateX(-50%); } } @media (prefers-reduced-motion: reduce) { .ds-belt, .ds-lbl i { animation: none; } .ds-run { overflow-x: auto; } }"
+    },
+    {
+      "name": "Lead Story",
+      "kind": "card",
+      "refersTo": "rank-chip",
+      "description": "Inverted rank chip beside the condensed display headline, summary and mono meta.",
+      "html": "<article class=\"ds-lead\"><span class=\"ds-rank\">01</span><div><h2><a href=\"#\">GIGABYTE introduces Radeon RX 9060 GAMING OC 8GB graphics card</a></h2><p>Summary line from the source, kept to one short paragraph.</p><div class=\"ds-m\"><span>GPUs</span><a href=\"#\">TechPowerUp</a><span>6 outlets</span><span>2 h ago</span></div></div></article>",
+      "css": ".ds-lead { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; background: #000; color: #fff; padding: 30px 24px; } .ds-rank { align-self: start; margin-top: .5em; text-align: center; background: #fff; color: #000; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; font-stretch: 87.5%; padding: 3px 0; } .ds-lead h2 { margin: 0; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: clamp(34px, 4.3vw, 66px); line-height: .98; font-weight: 800; font-stretch: 72%; letter-spacing: -0.015em; text-wrap: balance; } .ds-lead h2 a { color: inherit; text-decoration: none; } .ds-lead h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; } .ds-lead p { margin: 16px 0 0; max-width: 62ch; font-family: 'Archivo', sans-serif; font-size: 18px; line-height: 1.45; } .ds-m { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-stretch: 87.5%; } .ds-m a { color: inherit; text-decoration: none; } .ds-m a:hover { text-decoration: underline; text-underline-offset: 3px; }"
+    },
+    {
+      "name": "Section Bars",
+      "kind": "custom",
+      "refersTo": "toggle-band",
+      "description": "Counts by section on the black band; each row is a filter button that inverts on hover or press.",
+      "html": "<ul class=\"ds-bars\"><li><button aria-pressed=\"false\"><span>Software</span><span class=\"ds-track\"><i style=\"width:100%\"></i></span><span class=\"ds-n\">68</span></button></li><li><button aria-pressed=\"true\"><span>GPUs</span><span class=\"ds-track\"><i style=\"width:98%\"></i></span><span class=\"ds-n\">67</span></button></li><li><button aria-pressed=\"false\"><span>Markets</span><span class=\"ds-track\"><i style=\"width:76%\"></i></span><span class=\"ds-n\">52</span></button></li></ul>",
+      "css": ".ds-bars { list-style: none; margin: 0; padding: 16px; width: 320px; background: #000; color: #fff; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-stretch: 87.5%; font-variant-numeric: tabular-nums; } .ds-bars button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 78px minmax(0, 1fr) 30px; gap: 10px; align-items: center; padding: 5px 0; } .ds-track { height: 9px; position: relative; } .ds-track i { position: absolute; inset: 0 auto 0 0; background: #fff; } .ds-track::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted #fff; } .ds-n { text-align: right; } .ds-bars button:hover, .ds-bars button[aria-pressed=\"true\"] { background: #fff; color: #000; outline: 4px solid #fff; } .ds-bars button:hover .ds-track i, .ds-bars button[aria-pressed=\"true\"] .ds-track i { background: #000; } .ds-bars button:hover .ds-track::after, .ds-bars button[aria-pressed=\"true\"] .ds-track::after { border-color: #000; } .ds-bars button:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Totals Grid",
+      "kind": "card",
+      "refersTo": "numeral",
+      "description": "Hairline 2x2 grid of real 24-hour counts, light mono numerals over small captions.",
+      "html": "<dl class=\"ds-totals\"><div><dt>stories</dt><dd>286</dd></div><div><dt>launches + releases</dt><dd>41</dd></div><div><dt>papers</dt><dd>27</dd></div><div><dt>outlets publishing</dt><dd>71</dd></div></dl>",
+      "css": ".ds-totals { display: grid; grid-template-columns: 1fr 1fr; width: 300px; margin: 0; background: #000; color: #fff; border-top: 1px solid #fff; border-left: 1px solid #fff; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-stretch: 87.5%; font-variant-numeric: tabular-nums; } .ds-totals div { padding: 10px 12px; border-right: 1px solid #fff; border-bottom: 1px solid #fff; display: flex; flex-direction: column-reverse; } .ds-totals dt { font-size: 11px; } .ds-totals dd { margin: 0 0 4px; font-size: 30px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; }"
+    },
+    {
+      "name": "Ranked Row",
+      "kind": "card",
+      "refersTo": "title",
+      "description": "Reading-column list item: hanging mono rank, title, summary, meta, ruled below.",
+      "html": "<ol class=\"ds-top\"><li><span class=\"ds-rk\">08</span><div><a class=\"ds-hl\" href=\"#\">Show HN: A tiny static news index</a><p class=\"ds-sum\">One-line summary from the source.</p><div class=\"ds-m\"><span class=\"ds-kind\">launch</span><span>Software</span><a href=\"#\">Hacker News</a><span>3 h ago</span></div></div></li></ol>",
+      "css": ".ds-top { list-style: none; margin: 0; padding: 0; background: #fff; color: #000; max-width: 760px; } .ds-top li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; padding: 18px 0 20px; border-bottom: 1px solid #000; } .ds-rk { font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 13px; font-stretch: 87.5%; padding-top: 4px; } .ds-hl { color: inherit; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 21px; font-weight: 650; line-height: 1.22; text-decoration: none; } .ds-hl:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } .ds-hl:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; } .ds-sum { margin: 6px 0 0; max-width: 68ch; font-family: 'Archivo', sans-serif; font-size: 16px; line-height: 1.5; } .ds-m { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-stretch: 87.5%; } .ds-m a { color: inherit; text-decoration: none; } .ds-m a:hover { text-decoration: underline; text-underline-offset: 3px; } .ds-kind { font-weight: 700; }"
+    },
+    {
+      "name": "Show More",
+      "kind": "button",
+      "refersTo": "button-more",
+      "description": "Full-width outlined cell at the end of the timeline; hover inverts.",
+      "html": "<button class=\"ds-more\">Show 80 more of 196</button>",
+      "css": ".ds-more { all: unset; cursor: pointer; display: block; width: 100%; max-width: 480px; box-sizing: border-box; padding: 14px; text-align: center; background: #fff; color: #000; border: 1px solid #000; font-family: 'Martian Mono', ui-monospace, Menlo, monospace; font-size: 12px; font-stretch: 87.5%; } .ds-more:hover { background: #000; color: #fff; } .ds-more:focus-visible { outline: 1px solid #000; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Data Front Page",
+    "overview": "Pulso prints the last 24 hours of tech as a newspaper front page set in a datamatics field: pure black and pure white, nothing between. The story most outlets carry leads at poster scale in a condensed grotesque; everything else is ranked, counted or timed in a narrow monospace. Every figure on the page is a real count from the data.\n\nThe page has two grounds. A black band (masthead strip, running ticker, front page, numbers column) sits above a white reading column (filters, ranked list, hourly timeline). The two grounds are the same two values swapped, so the colour of a surface tells you where you are, never what matters. Emphasis comes from scale, weight, width and inversion.\n\nStructure is drawn, not stacked: 1px hairline rules and grids divide everything, corners are square, nothing floats. Density is high but legible; motion is limited to the ticker belt and one blinking square.",
+    "keyCharacteristics": [
+      "Two values only: #000 and #FFF. No greys, no opacity tints, no accent colour.",
+      "Archivo with its width axis for words; Martian Mono for numbers, times and labels.",
+      "1px hairline rules and grids; square corners; no shadows.",
+      "Selection and pressed state are always a full inversion of the local ground.",
+      "A running ticker of the latest headlines under the masthead."
+    ],
+    "rules": [
+      { "name": "The Two Values Rule", "body": "Only #000 and #FFF exist. No grey text, no translucent fill, no tinted surface, no accent hue. The user declined an accent colour; a de-emphasised item drops weight (read rows fall to weight 420), it does not turn grey.", "section": "colors" },
+      { "name": "The Inversion Rule", "body": "Pressed, selected, hovered controls and focused inputs swap ground and figure: on black they turn white with black text, on white they turn black with white text. Text selection inverts the same way on each ground. Links are the exception: they answer hover with an underline.", "section": "colors" },
+      { "name": "The Words Versus Figures Rule", "body": "Archivo sets words a person reads; Martian Mono sets anything counted, timed or ranked. A figure the page computes (rank, count, time, edition) never appears in Archivo; numbers inside headlines stay in the headline face.", "section": "typography" },
+      { "name": "The Width Carries Rank Rule", "body": "The narrower the Archivo, the louder the line: 72 for the lead, 75 for section heads, normal width for reading.", "section": "typography" },
+      { "name": "The Drawn Not Lifted Rule", "body": "Separation is a 1px rule in the opposite value. Section heads take a 2px rule; nothing else is heavier.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use only #000 and #FFF; express emphasis through size, weight, Archivo width and inversion.",
+      "Do invert ground and figure for every pressed, selected or hovered control and every focused input.",
+      "Do divide with 1px rules in the opposite value; reserve 2px for section heads in the reading column.",
+      "Do set numbers, times, ranks and labels in Martian Mono at width 87.5 with tabular numerals.",
+      "Do set the lead in Archivo 800 at width 72, clamp 34-66px, line-height 0.98.",
+      "Do keep motion to the ticker belt and the hard-step blink, and stop both under reduced motion.",
+      "Do back every figure on the page with a real count from the data."
+    ],
+    "donts": [
+      "Don't introduce greys, opacity tints, gradients or an accent colour; the user declined an accent.",
+      "Don't round corners or add shadows.",
+      "Don't fade a de-emphasised item; drop its weight instead.",
+      "Don't set computed figures (ranks, counts, times) in Archivo or reading text in Martian Mono.",
+      "Don't bring back the scrubbable per-minute barcode band; the user rejected it on 2026-11-30 as unintuitive and asked for the headline ticker instead.",
+      "Don't add labels above headlines (kickers or eyebrows); the rank number and meta line carry context."
+    ],
+    "rejectedPatterns": [
+      { "name": "Scrubbable per-minute barcode band", "date": "2026-11-30", "reason": "Rejected by the user as unintuitive; replaced by the latest-headlines ticker." }
+    ]
+  }
+}

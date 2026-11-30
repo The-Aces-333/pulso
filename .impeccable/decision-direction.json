@@ -1,0 +1,120 @@
+{
+  "title": "Elige el mundo visual de la web",
+  "question": "El sorteo ha asignado el sistema de señalética del metro. Quédatelo, elige una alternativa o vuelve a sortear.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Mapa de metro (Vignelli)",
+      "kicker": "EL SORTEO",
+      "lineage": "Unimark / Massimo Vignelli, señalética y diagrama del metro de Nueva York (1970-72)",
+      "thesis": "Cada sección es una línea de metro con su color y su letra; cada noticia es una parada en la línea del día. Se lee como un plano de transporte, no como un feed o un panel de control.",
+      "palette": ["#FFFFFF", "#111111", "#EE352E", "#0039A6", "#00933C", "#FCCC0A", "#B933AD", "#FF6319"],
+      "materials": ["planos de color sin degradados ni sombras", "círculos de línea con letra", "una sola grotesca neutra en negrita y regular", "trazo de línea de 6px con paradas"],
+      "viewport": "Banda negra superior de cartel de andén con el nombre y la hora de la última actualización. Debajo, un diagrama horizontal: 8 líneas de color de las últimas 24 h, con las noticias de cada hora como paradas y las que tocan dos líneas como transbordo. Columna de lectura blanca y tranquila a la derecha.",
+      "risk": "Si el diagrama manda sobre la lista, se convierte en un juguete; tiene que ser el mapa y la lista, la lectura.",
+      "raised": [
+        {"from": "operate-a-cutting-bench-select-rail", "raise": "El estado es una marca, no un color: una bandera doblada marca dónde lo dejaste en tu última visita y todo lo de debajo ya lo has visto."},
+        {"from": "digital-design-canon-pc98-sixteen-color-field", "raise": "Paleta cerrada: solo los colores de línea más blanco y negro, sin tintes intermedios ni transparencias."},
+        {"from": "architecture-inhabitable-space-daylight-section", "raise": "Un solo eje de tiempo gobierna la página entera: el diagrama de arriba y la lista comparten la misma hora."}
+      ]
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Datasheet de chip",
+      "kicker": "LA PROPUESTA DE IMPECCABLE",
+      "lineage": "hojas de datos de semiconductores (Texas Instruments, Intel, años 80-2000)",
+      "thesis": "El día como hoja técnica: secciones numeradas, tablas de características, historial de revisiones y un diagrama de pines con las secciones.",
+      "palette": ["#FFFFFF", "#000000", "#C8102E", "#5A5A5A"],
+      "materials": ["filetes negros de tabla", "grotesca condensada para cabeceras", "numeración 1, 1.1, 1.2", "diagrama de encapsulado"],
+      "viewport": "Cabecera de datasheet con el número de pieza (PULSO-2611), revisión con fecha y hora, y una tabla de 'características' con las cifras del día. Debajo, secciones numeradas en una sola columna.",
+      "risk": "Es la dirección más familiar para un público técnico y la que más webs de este tipo acabarían eligiendo."
+    },
+    {
+      "id": "challenger-zine",
+      "kind": "challenger",
+      "catalogId": "hand-drawn-zine-explainer",
+      "label": "Fanzine técnico a mano",
+      "verdict": "competitive",
+      "lineage": "fanzines de programación dibujados a rotulador",
+      "thesis": "Las noticias del día explicadas como lo haría un amigo en una servilleta: titulares a rotulador, flechas dibujadas y subrayados con fosforito.",
+      "palette": ["#FFF8E7", "#111111", "#FFE14D", "#FF5FA2", "#22B8B0"],
+      "materials": ["tinta de rotulador", "fosforito", "flechas en SVG que se dibujan solas"],
+      "viewport": "Titular a rotulador con la fecha, las 3 noticias clave del día con flechas y notas al margen, y la lista debajo.",
+      "case": "Los devs se identifican mucho con este estilo, pero escanear 250 noticias con letra a mano es más lento: gana en identificación y pierde en claridad.",
+      "risk": "Si se abusa de los dibujos parece una broma, y el fondo crema es el tópico que hay que evitar."
+    },
+    {
+      "id": "challenger-bench",
+      "kind": "challenger",
+      "catalogId": "operate-a-cutting-bench-select-rail",
+      "label": "Mesa de montaje de cine",
+      "verdict": "declined",
+      "lineage": "mesa de corte de película",
+      "palette": ["#000000", "#FF6A13", "#FFFFFF"],
+      "materials": ["grano de película", "cinta naranja"],
+      "case": "El público no se reconoce en una mesa de montaje y el carril de fotogramas complica la lectura.",
+      "kept": "El estado como marca: la bandera de 'lo dejaste aquí'."
+    },
+    {
+      "id": "challenger-pc98",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-pc98-sixteen-color-field",
+      "label": "Pantalla PC-98 de 16 colores",
+      "verdict": "declined",
+      "lineage": "ordenadores japoneses PC-98",
+      "palette": ["#000000", "#FFFFFF", "#00AAFF", "#FF55AA"],
+      "materials": ["píxel", "tramado"],
+      "case": "Queda como disfraz retro y la letra de mapa de bits cansa al leer.",
+      "kept": "La disciplina de una paleta cerrada."
+    },
+    {
+      "id": "challenger-daylight",
+      "kind": "challenger",
+      "catalogId": "architecture-inhabitable-space-daylight-section",
+      "label": "Sección de luz arquitectónica",
+      "verdict": "declined",
+      "lineage": "secciones de arquitectura con recorrido solar",
+      "palette": ["#F4F2EE", "#2A2A2A", "#E9B44C"],
+      "materials": ["cal", "luz"],
+      "case": "Bonito, pero sin relación con la informática ni con escanear noticias.",
+      "kept": "Un solo eje de tiempo que ordena toda la página."
+    },
+    {
+      "id": "challenger-crease",
+      "kind": "challenger",
+      "catalogId": "paper-folds-pleats-deployable-curved-crease-shell",
+      "label": "Papel plegado en curva",
+      "verdict": "declined",
+      "lineage": "papiroflexia de pliegue curvo",
+      "palette": ["#F3EBDD", "#222222"],
+      "materials": ["papel de algodón"],
+      "case": "No dice nada a un dev y no ayuda a leer.",
+      "kept": "Nada que no aporte ya otro; se descarta."
+    },
+    {
+      "id": "challenger-plate",
+      "kind": "challenger",
+      "catalogId": "design-canon-precisionist-industrial-plate",
+      "label": "Lámina industrial precisionista",
+      "verdict": "declined",
+      "lineage": "pintura precisionista americana",
+      "palette": ["#F2F0EA", "#4A5560", "#B4532A"],
+      "materials": ["planos planos", "sombra dura"],
+      "case": "Atractivo como cartel, pero no tiene nada que ver con leer noticias de tecnología.",
+      "kept": "Planos de color planos, sin degradados ni sombras suaves."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "El estándar del sector",
+    "thesis": "Como Techmeme o Hacker News: una lista densa de titulares agrupados, fondo blanco, un color de enlace y nada más, hecha con mucho oficio.",
+    "palette": ["#FFFFFF", "#1A1A1A", "#1A0DAB", "#767676"],
+    "materials": ["lista densa", "titulares agrupados", "tipografía del sistema"],
+    "viewport": "Logotipo pequeño, pestañas de sección y la lista de titulares agrupados empezando arriba del todo.",
+    "risk": "Funciona, pero en LinkedIn no destaca: se parece a lo que ya existe."
+  }
+}
