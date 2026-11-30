@@ -84,7 +84,7 @@ def build_digest(store_items, now, site_url, trends=None, glossary=None):
     week = pick_week(store_items)
     start = (now - timedelta(days=DAYS)).strftime("%d %b")
     end = now.strftime("%d %b %Y")
-    subject = f"Pulso weekly: {week[0]['title'][:70]}" if week else "Pulso weekly"
+    subject = f"Pulso weekly, {end}: {week[0]['title'][:70]}" if week else f"Pulso weekly, {end}"
     lines = [
         f"**The week in tech, {start} – {end}.** The {len(week)} stories most outlets covered, explained in one line each.",
         "",
@@ -117,8 +117,12 @@ def build_digest(store_items, now, site_url, trends=None, glossary=None):
 def _call(method, path, key, body=None):
     req = Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                   headers={"Authorization": f"Token {key}", "Content-Type": "application/json", "User-Agent": "PulsoBot/1.0"})
-    with urlopen(req, timeout=30) as r:
-        raw = r.read()
+    try:
+        with urlopen(req, timeout=30) as r:
+            raw = r.read()
+    except HTTPError as e:
+        # Buttondown explains the problem in the body: {"code": ..., "detail": ...}
+        raise RuntimeError(f"HTTP {e.code} from Buttondown: {e.read().decode('utf-8', 'replace')[:500]}") from e
     return json.loads(raw) if raw else {}
 
 
