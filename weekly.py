@@ -3,7 +3,7 @@
 - update_store(): en cada ejecucion (cada 3 h) guarda en site/weekly.json las
   noticias que podrian entrar en el resumen de la semana (7 dias).
 - build_digest(): elige las 10 de la semana y escribe el email en Markdown.
-- python weekly.py --send : crea el email en Buttondown y lo envia
+- python weekly.py --send : crea el email en Buttondown y lo envia a todos
   (necesita BUTTONDOWN_API_KEY). Sin --send solo escribe una vista previa.
 
 Solo libreria estandar.
@@ -123,15 +123,15 @@ def _call(method, path, key, body=None):
 
 
 def send(subject, body, key):
-    """Crea el email como borrador y lo envia. Si el envio falla, el borrador queda en Buttondown."""
-    created = _call("POST", "/emails", key, {"subject": subject, "body": body, "status": "draft"})
+    """Crea el email con estado about_to_send: Buttondown lo envia a todos los suscriptores.
+
+    Ojo: /emails/{id}/send-draft NO sirve para esto; solo envia a los
+    destinatarios que se le pasen (es para pruebas).
+    """
+    created = _call("POST", "/emails", key, {"subject": subject, "body": body, "status": "about_to_send"})
     email_id = created.get("id")
     if not email_id:
         raise RuntimeError(f"Buttondown did not return an email id: {created}")
-    try:
-        _call("POST", f"/emails/{email_id}/send-draft", key, {})
-    except HTTPError as e:
-        raise RuntimeError(f"Draft {email_id} created but sending failed (HTTP {e.code}); send it from the Buttondown dashboard") from e
     return email_id
 
 

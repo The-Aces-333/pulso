@@ -60,16 +60,17 @@ class DigestTests(unittest.TestCase):
 
 
 class SendTests(unittest.TestCase):
-    def test_creates_draft_then_sends(self):
+    def test_sends_to_all_subscribers_in_one_call(self):
         calls = []
 
         def fake(method, path, key, body=None):
-            calls.append((method, path))
-            return {"id": "em_1"} if path == "/emails" else {}
+            calls.append((method, path, body["status"]))
+            return {"id": "em_1"}
 
         with mock.patch.object(weekly, "_call", fake):
             self.assertEqual(weekly.send("S", "B", "k"), "em_1")
-        self.assertEqual(calls, [("POST", "/emails"), ("POST", "/emails/em_1/send-draft")])
+        # send-draft only reaches listed test recipients, so it must not be used
+        self.assertEqual(calls, [("POST", "/emails", "about_to_send")])
 
 
 if __name__ == "__main__":
