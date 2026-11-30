@@ -114,9 +114,10 @@ def build_digest(store_items, now, site_url, trends=None, glossary=None):
     return subject, "\n".join(lines)
 
 
-def _call(method, path, key, body=None):
+def _call(method, path, key, body=None, extra_headers=None):
+    headers = {"Authorization": f"Token {key}", "Content-Type": "application/json", "User-Agent": "PulsoBot/1.0"}
     req = Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                  headers={"Authorization": f"Token {key}", "Content-Type": "application/json", "User-Agent": "PulsoBot/1.0"})
+                  headers={**headers, **(extra_headers or {})})
     try:
         with urlopen(req, timeout=30) as r:
             raw = r.read()
@@ -132,7 +133,9 @@ def send(subject, body, key):
     Ojo: /emails/{id}/send-draft NO sirve para esto; solo envia a los
     destinatarios que se le pasen (es para pruebas).
     """
-    created = _call("POST", "/emails", key, {"subject": subject, "body": body, "status": "about_to_send"})
+    # Buttondown asks API keys to confirm once that they really send to subscribers
+    created = _call("POST", "/emails", key, {"subject": subject, "body": body, "status": "about_to_send"},
+                    {"X-Buttondown-Live-Dangerously": "true"})
     email_id = created.get("id")
     if not email_id:
         raise RuntimeError(f"Buttondown did not return an email id: {created}")

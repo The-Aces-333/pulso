@@ -63,8 +63,9 @@ class SendTests(unittest.TestCase):
     def test_sends_to_all_subscribers_in_one_call(self):
         calls = []
 
-        def fake(method, path, key, body=None):
+        def fake(method, path, key, body=None, extra_headers=None):
             calls.append((method, path, body["status"]))
+            self.assertEqual(extra_headers, {"X-Buttondown-Live-Dangerously": "true"})
             return {"id": "em_1"}
 
         with mock.patch.object(weekly, "_call", fake):
