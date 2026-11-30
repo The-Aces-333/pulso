@@ -128,13 +128,16 @@
   .bars button:hover .track i, .bars button[aria-pressed="true"] .track i { background: var(--k); }
   .bars button:hover .track::after, .bars button[aria-pressed="true"] .track::after { border-color: var(--k); }
   .bars button:focus-visible { outline: 1px solid var(--w); outline-offset: 3px; }
-  .trends { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--w); }
-  .trends li { border-bottom: 1px solid var(--w); }
+  .trendbox { margin-top: 30px; font-family: var(--mono); font-size: 12px; font-stretch: 87.5%; font-variant-numeric: tabular-nums; }
+  .trendbox h2 { margin: 0 0 12px; font: inherit; font-weight: 700; display: flex; justify-content: space-between; gap: 12px; }
+  .trendbox h2 span { font-weight: 400; }
+  .trends { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--w); }
+  .trends li { padding: 0 14px; border-bottom: 1px solid var(--w); border-left: 1px solid var(--w); }
+  .trends li:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
   .trends button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; }
   .trends button:hover, .trends button[aria-pressed="true"] { background: var(--w); color: var(--k); padding-left: 8px; padding-right: 8px; }
   .trends button:focus-visible { outline: 1px solid var(--w); outline-offset: 2px; }
   .trends .up { font-weight: 700; }
-  .trends li { display: block; }
   .trends .def { display: block; padding: 0 0 8px; font-family: var(--sans); font-size: 12px; line-height: 1.35; font-stretch: 100%; }
   .trends button[aria-pressed="true"] + .def { padding-left: 8px; }
 
@@ -227,6 +230,10 @@
     .stories { padding-top: 22px; padding-bottom: 24px; }
     .lead p { font-size: 16px; }
     .runners { grid-template-columns: 1fr; }
+    .trends { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .trends li, .trends li:nth-child(4n + 1) { padding: 0 10px; border-left: 1px solid var(--w); }
+    .trends li:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+    .trendbox h2 { flex-direction: column; gap: 2px; }
     .runners li, .runners li:nth-child(3n + 1) { padding: 14px 0; border-left: 0; border-bottom: 1px solid var(--w); }
     .runners li:last-child { border-bottom: 0; }
     .runners a.hl { font-size: 17px; }
@@ -279,6 +286,10 @@
     <section class="stories" aria-label="Most covered right now">
       <article class="lead" id="lead"></article>
       <ol class="runners" id="runners"></ol>
+      <div class="trendbox">
+        <h2>Trending names <span>mentions in 24 h, change against the 2 days before</span></h2>
+        <ul class="trends" id="trends"></ul>
+      </div>
     </section>
     <aside class="pulse" aria-label="The last 24 hours in numbers">
       <p class="intro">Every 3 hours Pulso reads <span id="nsrc">70+</span> tech sources and keeps the stories most outlets are covering. Start with the 15 essentials; the rest is one click away.</p>
@@ -292,10 +303,6 @@
       <div>
         <h2>By section</h2>
         <ul class="bars" id="bars"></ul>
-      </div>
-      <div>
-        <h2>Trending names <span>mentions, 24 h</span></h2>
-        <ul class="trends" id="trends"></ul>
       </div>
     </aside>
   </div>
@@ -595,7 +602,7 @@ $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") toList(); });
 addEventListener("pagehide", () => localStorage.setItem(LAST_KEY, Date.now()));
 
 document.querySelectorAll("[data-sub]").forEach((f) => {
-  if (f.action.includes("__BUTTONDOWN_USER__")) { (f.closest(".sub-band") || f).hidden = true; return; }
+  if (f.action.includes("__BUTTONDOWN_" + "USER__")) { (f.closest(".sub-band") || f).hidden = true; return; }
   f.addEventListener("submit", () => window.open(f.action.replace("/api/emails/embed-subscribe/", "/"), "popupwindow"));
 });
 
