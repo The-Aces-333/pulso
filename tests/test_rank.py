@@ -68,6 +68,12 @@ class RankTests(unittest.TestCase):
         picks = rank.rank([a, b] + NOISE, NOW)
         self.assertEqual(picks[0]["title"], a["title"])
 
+    def test_two_stories_per_company(self):
+        many = [story(f"Nvidia plan{i} deal{i} site{i}", "Reuters") for i in range(4)]
+        for i, m in enumerate(many):
+            m["score"] = 9 - i
+        self.assertEqual(len(rank.essentials(many)), rank.MAX_COMPANY)
+
 
 if __name__ == "__main__":
     unittest.main()

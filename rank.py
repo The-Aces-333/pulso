@@ -16,6 +16,7 @@ PICKS = 15
 PER_SECTION = 4
 MAX_PAPERS = 1
 MAX_RELEASES = 1
+MAX_COMPANY = 2        # una empresa con mal dia no llena la lista
 SAME_TOPIC = 0.24      # parecido minimo para contar dos titulares como la misma noticia
 NEAR_TOPIC = 0.16      # parecido desde el que dos esenciales serian repetitivas
 
@@ -43,6 +44,7 @@ MINOR = re.compile(
     r"^\(pr\)|\bshow hn\b|\b(hands-on|review|wrapped|wallpapers?|calculator|app icon|emoji|beta \d|pixel fixes|watch faces?|"
     r"playstation|xbox|nintendo|slay the spire|gta|game engine|guitar|usb dac|unit conversions?|best \w+ (of|for)|"
     r"podcast|newsletter|central bank|school phone|wall street|stock market|ai trade|beta|\[ainews\]|yikes|surprise appearance|jokes|buffett|bank of america|what you need to know|affair|girlfriend|boyfriend|divorce|outfit|weekly roundup|week in review|here's how|how i|my favou?rite|val kilmer|tv show|movie|film)\b", re.I)
+COMPANY = re.compile(r"\b(nvidia|apple|google|microsoft|amazon|meta|openai|anthropic|tesla|intel|amd|samsung)\b", re.I)
 RUMOUR = re.compile(r"\b(tipster|leak(s|ed)?|rumou?r(s|ed)?|allegedly|could get|might get|may get|watered-down)\b", re.I)
 # movimientos de bolsa y columnas: cuentan, pero menos que el hecho que los causa
 STOCK = re.compile(r"\b(stock|shares|rally|etf|nasdaq|s&p|bearish|bullish|analysts?|selloff|buybacks?)\b", re.I)
@@ -222,6 +224,10 @@ def essentials(leads, top=PICKS, per_section=PER_SECTION, repeats=None):
             continue
         if repeats and any(repeats(it, other) for other in out):
             continue
+        firms = {x.lower() for x in COMPANY.findall(it["title"])}
+        if any(kinds[f] >= MAX_COMPANY for f in firms):
+            continue
+        kinds.update(firms)
         per[c] += 1
         kinds[k] += 1
         out.append(it)

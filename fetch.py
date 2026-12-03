@@ -37,7 +37,7 @@ def get(url, timeout=20):
     req = Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     with urlopen(req, timeout=timeout) as r:
         raw = r.read()
-    return gzip.decompress(raw) if raw[:2] == b"" else raw
+    return gzip.decompress(raw) if raw[:2] == bytes([0x1F, 0x8B]) else raw   # algunos feeds llegan comprimidos
 
 
 def strip_html(text, limit=280):
