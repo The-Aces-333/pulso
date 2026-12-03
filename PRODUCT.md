@@ -32,7 +32,7 @@ Read on desktop between tasks and on a phone in short breaks. Repeat visits thro
 
 - ~74 public sources (English only): RSS/Atom feeds, Hacker News (front page, Show HN), Hugging Face Daily Papers, arXiv, GitHub Releases of ~22 key repos, Product Hunt, Google News searches for tech markets. No scraping of HTML; no paid APIs. Google News results are kept only from an allowlist of reputable outlets.
 - Optional AI context line per story (what it is, why it matters), written by a free Groq model when the GROQ_API_KEY secret exists; each story is summarised once and the line is labelled "AI context" on the page. The author is a student: running cost must stay at 0 €.
-- Default view is "the essentials": 15 stories of the last 24 h, most outlets first, max 3 per section; everything else is behind one button.
+- Default view is "the essentials": 15 stories of the last 24 h, most important first (outlets weighed 1-5 by reach), max 4 per section; everything else is behind one button.
 - Sections: AI, Chips & CPUs, GPUs, Markets & business, Software & dev, Security, Devices, Papers & research, Other. Kinds: launch, paper, release, news.
 - 72-hour rolling history; trending proper nouns (24 h vs previous 48 h with 6-hour sparkline buckets); hourly activity series derivable from item dates.
 - One-line summaries come from the source (feed description, release notes, or Hugging Face AI summary), in the source's language, often absent (Hacker News items have none).

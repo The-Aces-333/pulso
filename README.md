@@ -2,7 +2,7 @@
 
 **What happened in tech today, ranked and explained.**
 A free page for people who work in tech but can't keep up with it: every 3 hours it reads 74
-public sources, keeps the stories most outlets are covering, and explains each one in a line.
+public sources, picks the stories that matter most, and explains each one in a line.
 
 🔗 **Live:** `https://<your-user>.github.io/<repo>/` · 📡 **RSS:** `/feed.xml`
 
@@ -16,7 +16,7 @@ know every model, chip and startup name. Pulso is built for the person who doesn
 
 ## What it does
 
-- **The essentials.** 15 stories of the last 24 hours, most outlets first, at most 3 per section,
+- **The essentials.** 15 stories of the last 24 hours, most important first, at most 4 per section, 1 paper and 1 release,
   so one busy topic can't fill the page. Everything else (~300 a day) is one click away.
 - **A line of context per story.** "What it is and why it matters", written by a free AI model,
   labelled *AI context*. When there is none, the source's own summary is shown instead.
@@ -55,15 +55,15 @@ know every model, chip and startup name. Pulso is built for the person who doesn
 | Python standard library only | Starts in seconds in CI and can't break on a dependency update |
 | Public RSS and APIs, no HTML scraping | Stable, allowed, and doesn't break when a site redesigns |
 | Keyword classifier with weights, negative words and a confidence threshold | Free, deterministic and unit-tested; when unsure it says "Other" instead of guessing |
-| Rank by number of outlets covering a story | A cheap, explainable signal of importance |
+| Rank by topic, weighing each outlet from 1 to 5 (`rank.py`) | Reuters or the BBC count more than a niche site; the weights are shown in Sources |
 | AI context cached per story, max 60 per run | Stays inside a free quota; each story is summarised once |
 | History restored from the published site, not committed | The repo doesn't grow by 400 KB every 3 hours |
 | Static page reading one JSON file | Free hosting, instant load, nothing to maintain |
 
 ## Known limits
 
-- **Ranking is a weak signal.** Only ~20 of ~300 daily stories are carried by more than one
-  outlet, so many essentials are ranked by community votes and recency rather than coverage.
+- **Ranking is a judgement.** Outlet weights and the words that raise or lower a story are
+  editorial choices. Topics are grouped by shared words, so some can still be split or joined wrongly.
 - **The classifier makes mistakes.** It is keyword based. Low-confidence stories go to "Other";
   some real tech stories end up there too.
 - **AI context can be wrong.** It is generated from the headline and summary only, labelled on the
@@ -110,4 +110,4 @@ words per section, and the block list. Definitions for trending names live in
 ## Stack
 
 Python 3.12 (stdlib) · HTML, CSS and JS without frameworks · GitHub Actions · GitHub Pages ·
-Groq free tier (optional) · Buttondown (optional) · 35 unit tests
+Groq free tier (optional) · Buttondown (optional) · 43 unit tests

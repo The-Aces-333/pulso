@@ -90,6 +90,18 @@ SOURCES += [
     {"name": "Stratechery", "url": "https://stratechery.com/feed/", "type": "rss", "hint": "mercados"},
 ]
 
+# Prensa general de referencia: lo que sale aqui le importa a mucha gente.
+SOURCES += [
+    {"name": "BBC Technology", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "type": "rss", "hint": None, "strict": True},
+    {"name": "The Guardian", "url": "https://www.theguardian.com/technology/rss", "type": "rss", "hint": None, "strict": True},
+    {"name": "The New York Times", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", "type": "rss", "hint": None, "strict": True},
+    {"name": "NPR", "url": "https://feeds.npr.org/1019/rss.xml", "type": "rss", "hint": None, "strict": True},
+    {"name": "The Record", "url": "https://therecord.media/feed", "type": "rss", "hint": "seguridad"},
+    {"name": "Google News: Reuters", "url": gnews("(AI OR cybersecurity OR chips OR software OR tech) site:reuters.com"), "type": "rss", "hint": None, "strict": True, "limit": 50},
+    {"name": "Google News: AP", "url": gnews("(AI OR cybersecurity OR chips OR software OR tech) site:apnews.com"), "type": "rss", "hint": None, "strict": True, "limit": 40},
+    {"name": "Google News: Bloomberg", "url": gnews("(AI OR cybersecurity OR chips OR software) site:bloomberg.com"), "type": "rss", "hint": None, "strict": True, "limit": 40},
+]
+
 # Releases: ultima version estable de herramientas que usa medio sector.
 RELEASE_REPOS = [
     "pytorch/pytorch", "huggingface/transformers","vllm-project/vllm", "ollama/ollama",
@@ -148,6 +160,10 @@ HOME = {
     "HF Daily Papers": "https://huggingface.co/papers", "arXiv cs.AI": "https://arxiv.org/list/cs.AI/recent",
     "arXiv cs.CR": "https://arxiv.org/list/cs.CR/recent", "The Hacker News": "https://thehackernews.com",
     "Ars Technica": "https://arstechnica.com", "CNBC Tech": "https://www.cnbc.com/technology/",
+    "BBC Technology": "https://www.bbc.com/technology", "The Guardian": "https://www.theguardian.com/technology",
+    "The New York Times": "https://www.nytimes.com/section/technology", "NPR": "https://www.npr.org/sections/technology/",
+    "Google News: Reuters": "https://www.reuters.com/technology/", "Google News: AP": "https://apnews.com/technology",
+    "Google News: Bloomberg": "https://www.bloomberg.com/technology",
     "Google News: bolsa tech": "https://news.google.com", "Google News: IA negocio": "https://news.google.com",
     "MIT Tech Review IA": "https://www.technologyreview.com", "Notebookcheck": "https://www.notebookcheck.net",
     "InfoQ": "https://www.infoq.com", "Google AI Blog": "https://blog.google/technology/ai/",
@@ -225,7 +241,7 @@ KEYWORDS = {
         "vscode", "compiler", "npm", "pypi",
     ],
     "seguridad": [
-        "kev", "known exploited", "flaw", "flaws", "breached", "hackeo", "password", "passwords", "contraseñas", "two-factor", "2fa", "security", "seguridad", "vulnerability", "vulnerabilidad", "cve", "exploit", "exploited", "zero-day",
+        "encryption", "cryptography", "post-quantum", "pqc", "cybersecurity", "cyber", "nsa", "kev", "known exploited", "flaw", "flaws", "breached", "hackeo", "password", "passwords", "contraseñas", "two-factor", "2fa", "security", "seguridad", "vulnerability", "vulnerabilidad", "cve", "exploit", "exploited", "zero-day",
         "0-day", "malware", "ransomware", "phishing", "breach", "hack", "hacked", "hackers", "hacker",
         "ciberataque", "cyberattack", "attack", "backdoor", "botnet", "patch", "parche", "leak", "filtración",
         "data breach", "spyware", "trojan", "apt", "cisa", "infostealer", "ddos",

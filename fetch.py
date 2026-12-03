@@ -18,6 +18,7 @@ from urllib.request import Request, urlopen
 
 from context import add_context, define_terms
 from glossary import lookup
+from rank import rank, weight
 from weekly import update_store
 from sources import SOURCES, CATEGORIES, KEYWORDS, BLOCKLIST, GNEWS_ALLOW, NEGATIVE, NEGATIVE_ALL, TIER_INFO, HOME
 
@@ -457,6 +458,14 @@ def home_of(src):
     return f"https://{host}"
 
 
+def source_weight(name):
+    """Peso publico de la fuente. Las busquedas con varios medios no tienen uno: cuenta el de cada medio."""
+    single = {"Google News: Reuters": "Reuters", "Google News: AP": "AP News", "Google News: Bloomberg": "Bloomberg"}
+    if name.startswith("Google News") and name not in single:
+        return None
+    return weight(single.get(name, name))
+
+
 def source_list(items, failed, now):
     """La lista publica de fuentes: tipo, seccion, si respondio y cuantas noticias aporto en 24 h."""
     since = now - timedelta(hours=24)
@@ -468,7 +477,7 @@ def source_list(items, failed, now):
                 counts[via] = counts.get(via, 0) + 1
     rows = [{"name": src["name"].replace("Google News: bolsa tech", "Google News: tech markets")
                                 .replace("Google News: IA negocio", "Google News: AI business"),
-             "home": home_of(src), "tier": src["tier"], "section": src.get("hint"),
+             "home": home_of(src), "tier": src["tier"], "weight": source_weight(src["name"]), "section": src.get("hint"),
              "ok": src["name"] not in failed, "stories": counts.get(src["name"], 0)} for src in SOURCES]
     return {"tiers": {k: {"label": v[0], "about": v[1]} for k, v in TIER_INFO.items()},
             "sources": rows, "gnews_outlets": sorted(GNEWS_ALLOW)}
@@ -533,6 +542,7 @@ def main():
 
     OUT.parent.mkdir(exist_ok=True)
     previous_glossary = load_previous_glossary()
+    picks = rank(out, now)   # antes de la IA: asi explica primero las esenciales
     add_context(out)
     trends = trending(out, now)
     glossary = build_glossary(trends, previous_glossary)
@@ -547,6 +557,8 @@ def main():
         "items": out,
     }, ensure_ascii=False, indent=0), encoding="utf-8")
     write_rss(out, now, OUT.parent / "feed.xml", os.environ.get("SITE_URL", "./"))
+    for it in picks:
+        print(f"  {it['pick']:>2}. {it['score']:>5} [{it['categories'][0]}] {it['title'][:90]} ({len(it.get('coverage') or it['sources'])} medios)")
     print(f"  semana: {update_store(out, now)} candidatas para el email semanal")
     print("  tendencias: " + ", ".join(f"{t['term']}({t['count']})" for t in trends))
     counts = {c: sum(c in g["categories"] for g in out) for c in CATEGORIES}

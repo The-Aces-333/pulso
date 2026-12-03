@@ -14,7 +14,9 @@ NOW = datetime(2026, 11, 30, 7, tzinfo=timezone.utc)
 
 
 def story(n, cat="ia", outlets=1, days_ago=1, context=None, summary="A summary sentence."):
-    return {"title": f"Story {n}", "url": f"https://x.com/{n}", "date": (NOW - timedelta(days=days_ago)).isoformat(),
+    # desde 2, palabras propias: si no, todas parecerian el mismo tema
+    title = f"Story {n}" if n == 1 else f"Alpha{n} beta{n} gamma{n} delta{n}"
+    return {"title": title, "url": f"https://x.com/{n}", "date": (NOW - timedelta(days=days_ago)).isoformat(),
             "sources": [{"name": f"Outlet {i}"} for i in range(outlets)], "categories": [cat], "kind": "noticia",
             "heat": outlets * 10, "summary": summary, **({"context": context} if context else {})}
 

@@ -283,7 +283,7 @@
   </div>
 
   <div class="front">
-    <section class="stories" aria-label="Most covered right now">
+    <section class="stories" aria-label="Most important right now">
       <article class="lead" id="lead"></article>
       <ol class="runners" id="runners"></ol>
       <div class="trendbox">
@@ -292,7 +292,7 @@
       </div>
     </section>
     <aside class="pulse" aria-label="The last 24 hours in numbers">
-      <p class="intro">Every 3 hours Pulso reads <span id="nsrc">70+</span> tech sources and keeps the stories most outlets are covering. Start with the 15 essentials; the rest is one click away.</p>
+      <p class="intro">Every 3 hours Pulso reads <span id="nsrc">70+</span> tech sources and picks the stories that matter most, giving more weight to major newsrooms. Start with the 15 essentials; the rest is one click away.</p>
 <form class="sub" action="https://buttondown.com/api/emails/embed-subscribe/__BUTTONDOWN_USER__" method="post" target="popupwindow" data-sub>
         <label for="sub-side">Get the week's 10 stories by email, every Monday</label>
         <div class="sub-row"><input id="sub-side" type="email" name="email" required placeholder="you@example.com" autocomplete="email"><button type="submit">Subscribe</button></div>
@@ -346,7 +346,7 @@
     </section>
     <section aria-labelledby="src-h" id="sources">
       <h2 id="src-h">Sources <small id="src-note"></small></h2>
-      <p class="src-intro">Every story links to the outlet that published it. These are all the places Pulso reads, what kind of source each one is, and how many stories it brought in the last 24 hours. Stories are never rewritten; the one-line AI notes are marked as such.</p>
+      <p class="src-intro">Every story links to the outlet that published it. These are all the places Pulso reads, what kind of source each one is, and how many stories it brought in the last 24 hours. The weight, from 1 to 5, is an editorial choice based on reach and original reporting: a story in Reuters or the BBC counts more than one on a niche site. Stories are never rewritten; the one-line AI notes are marked as such.</p>
       <div id="src-list"></div>
     </section>
   </main>
@@ -382,25 +382,14 @@ function ago(ms) {
   const h = Math.round(m / 60);
   return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
 }
-const score = (it) => it.heat + (it.kind === "noticia" ? 0 : 12);
+const score = (it) => it.score || 0;
 const byScore = (a, b) => score(b) - score(a) || t(b) - t(a);
-const byOutlets = (a, b) => b.sources.length - a.sources.length || byScore(a, b);
 const day = () => S.data.items.filter((it) => t(it) >= Date.now() - 24 * 3600e3);
 const filtered = () => S.cat !== "all" || S.kind !== "all" || S.q.trim();
-const onTopic = (it) => !(it.categories.length === 1 && it.categories[0] === "otros");
-// the day's essentials: most outlets first, at most 3 per section so one busy section cannot fill the page
+// the day's essentials are chosen by rank.py: outlets weighed by reach, one entry per topic
+const outlets = (it) => it.coverage || it.sources;
 function essentials() {
-  const per = {}, out = [];
-  const explained = (it) => !!(it.context || it.summary);
-  const pool = day().filter(onTopic).sort((a, b) => explained(b) - explained(a) || byOutlets(a, b));
-  for (const it of pool) {
-    const c = it.categories[0];
-    if ((per[c] || 0) >= 3) continue;
-    per[c] = (per[c] || 0) + 1;
-    out.push(it);
-    if (out.length === ESSENTIALS) break;
-  }
-  return out.sort(byOutlets);
+  return S.data.items.filter((it) => it.pick).sort((a, b) => a.pick - b.pick).slice(0, ESSENTIALS);
 }
 // what the story is and why it matters: the AI context line when there is one, else the source's own summary
 function blurb(it, cls = "ctx") {
@@ -426,11 +415,11 @@ function tierOf(src) {
 }
 
 function meta(it, dark) {
-  const [first, ...rest] = it.sources;
+  const [first] = it.sources;
   const cats = it.categories.filter((c) => c !== "otros").map((c) => `<button data-cat="${c}">${esc(SHORT[c])}</button>`).join(" ");
   return `<div class="m">${it.kind !== "noticia" ? `<span class="kind" title="${KIND_HELP[it.kind]}">${KIND[it.kind]}</span>` : ""}<span>${cats || "Other"}</span>` +
     `<a href="${esc(safe(first.url))}" target="_blank" rel="noopener" title="${esc(tierOf(first))}">${esc(first.name)}</a>` +
-    (rest.length ? `<span title="${esc(rest.map((s) => s.name).join(", "))}">${it.sources.length} outlets</span>` : "") +
+    (outlets(it).length > 1 ? `<span title="${esc(outlets(it).map((s) => s.name).join(", "))}">${outlets(it).length} outlets</span>` : "") +
     `<span>${ago(t(it))}</span>` +
     (it.discuss ? `<a href="${esc(it.discuss)}" target="_blank" rel="noopener">HN thread</a>` : "") +
     (it.context ? `<span class="ai" title="Context line written by an AI model from the headline and summary. It can be wrong; check the original.">AI context</span>` : "") + `</div>`;
@@ -460,7 +449,7 @@ function renderTicker() {
 function renderFront() {
   const [lead, ...runners] = essentials();
   if (!lead) { $("lead").innerHTML = `<p>No stories in the last 24 hours yet.</p>`; return; }
-  $("lead").innerHTML = `<span class="rank" aria-label="Rank 1, most covered">01</span><div>
+  $("lead").innerHTML = `<span class="rank" aria-label="Rank 1">01</span><div>
     <h2><a href="${esc(safe(lead.url))}" target="_blank" rel="noopener">${esc(lead.title)}</a></h2>
     ${blurb(lead)}${meta(lead)}</div>`;
   $("runners").innerHTML = runners.slice(0, FRONT - 1).map((it, i) => `<li><span class="rk">0${i + 2}</span>
@@ -511,7 +500,7 @@ function renderLists() {
   const top = ranked.slice(offset, offset + 8);
   const shownTop = new Set(ranked.slice(0, offset + 8).map((i) => i.url));
   $("top-h").firstChild.textContent = plain ? "The essentials " : "Top stories ";
-  $("top-note").textContent = plain ? "08-15 of today's 15, most outlets first" : `${scope ? scope + " · " : ""}last ${S.hours} h, ranked by outlets and votes`;
+  $("top-note").textContent = plain ? "08-15 of today's 15, most important first" : `${scope ? scope + " · " : ""}last ${S.hours} h, ranked by importance`;
   $("top").innerHTML = top.map((it, i) => `<li><span class="rk">${String(offset + i + 1).padStart(2, "0")}</span><div>
       <a class="hl" href="${esc(safe(it.url))}" target="_blank" rel="noopener">${esc(it.title)}</a>
       ${blurb(it, "sum")}${meta(it)}</div></li>`).join("") ||
@@ -563,7 +552,7 @@ function renderSources() {
     const gn = rows.some((x) => x.name.startsWith("Google News"));
     return `<div class="src-tier"><h3>${esc(L.tiers[tier].label)}<span>${rows.length}</span></h3><p>${esc(L.tiers[tier].about)}</p><ul>` +
       rows.map((x) => `<li><a href="${esc(safe(x.home))}" target="_blank" rel="noopener">${esc(x.name)}</a>` +
-        `<span>${x.ok ? `${x.stories} in 24 h` : '<span class="down">no answer</span>'}${x.section ? " · " + esc(label[x.section] || x.section) : ""}</span></li>`).join("") +
+        `<span>${x.ok ? `${x.stories} in 24 h` : '<span class="down">no answer</span>'}${x.section ? " · " + esc(label[x.section] || x.section) : ""}${x.weight ? ` · weight ${x.weight}` : ""}</span></li>`).join("") +
       `</ul>${gn ? `<p class="src-gn">Google News searches only keep stories from: ${L.gnews_outlets.map(esc).join(", ")}.</p>` : ""}</div>`;
   }).join("");
 }

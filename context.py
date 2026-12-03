@@ -39,8 +39,8 @@ def item_id(it):
 def candidates(items, limit=PER_RUN):
     """Las noticias sin contexto que mas lo merecen: novedades y las mas cubiertas primero."""
     todo = [it for it in items if not it.get("context") and it.get("categories") != ["otros"]]
-    # mismo orden que "the essentials" en la web: mas medios primero, luego novedades y votos
-    todo.sort(key=lambda it: (len(it.get("sources", [])), it.get("kind", "noticia") != "noticia", it.get("heat", 0), it["date"]), reverse=True)
+    # primero las esenciales del dia (rank.py), luego las de mas puntuacion
+    todo.sort(key=lambda it: (-it.get("pick", 99), it.get("score", 0), len(it.get("sources", [])), it.get("kind", "noticia") != "noticia", it.get("heat", 0), it["date"]), reverse=True)
     return todo[:limit]
 
 

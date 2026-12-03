@@ -17,23 +17,31 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from rank import coverage, essentials, headline_fit, similar, story_score, topics
+
 SITE = Path(__file__).parent / "site"
 STORE = SITE / "weekly.json"
 DAYS = 7
 TOP = 10
 PER_SECTION = 3
+NEAR = 0.08             # dos temas mas parecidos que esto no salen a la vez en el email
 API = "https://api.buttondown.com/v1"
 LABEL = {"ia": "AI", "chips": "Chips & CPUs", "gpu": "GPUs", "mercados": "Markets", "software": "Software & dev",
          "seguridad": "Security", "gadgets": "Devices", "ciencia": "Research", "otros": "Other"}
 
 
+def _peak(it):
+    """La mejor puntuacion que tuvo en la semana (sin el descuento por antiguedad)."""
+    return story_score(it, coverage([it]), it.get("points") or 0)
+
+
 def _score(it):
-    return (len(it["sources"]), it.get("heat", 0) + (0 if it.get("kind") == "noticia" else 12))
+    return (_peak(it), it["date"])
 
 
 def candidates(items, keep=40):
     """Las noticias de una ejecucion que merecen optar al resumen semanal."""
-    on_topic = [it for it in items if it.get("categories") != ["otros"]]
+    on_topic = [it for it in items if it.get("categories") != ["otros"] and it.get("lead", True)]
     return sorted(on_topic, key=_score, reverse=True)[:keep]
 
 
@@ -50,6 +58,10 @@ def update_store(items, now, path=STORE):
             continue
         old = kept.get(it["url"], {})
         merged = dict(old, **{k: it[k] for k in ("title", "url", "date", "sources", "categories", "kind", "heat")})
+        cover = coverage([it] + ([old] if old else []))   # los medios se acumulan durante la semana
+        if len(cover) > 1:
+            merged["coverage"] = cover
+        merged["points"] = max(it.get("points") or 0, old.get("points") or 0)
         for k in ("summary", "context"):
             if it.get(k) or old.get(k):
                 merged[k] = it.get(k) or old.get(k)
@@ -59,24 +71,20 @@ def update_store(items, now, path=STORE):
 
 
 def pick_week(store_items):
-    """Las 10 de la semana: mas medios primero, maximo 3 por seccion, prefiriendo las que traen explicacion."""
-    pool = sorted(store_items, key=lambda it: (bool(it.get("context") or it.get("summary")),) + _score(it), reverse=True)
-    per, out = {}, []
-    for it in pool:
-        c = it["categories"][0]
-        if per.get(c, 0) >= PER_SECTION:
-            continue
-        per[c] = per.get(c, 0) + 1
-        out.append(it)
-        if len(out) == TOP:
-            break
+    """Las 10 de la semana: junta las del mismo tema y elige por el peso de los medios, con variedad."""
+    leads, vec = [], {}
+    for members, v in topics(store_items, window_h=24 * DAYS):
+        best = max(members, key=lambda it: headline_fit(it, v))
+        lead = dict(best, coverage=coverage([best] + members), points=max((m.get("points") or 0) for m in members))
+        lead["score"] = _peak(lead)
+        leads.append(lead)
+        vec[id(lead)] = v
+    def repeats(x, y):
+        return similar(vec[id(x)], vec[id(y)]) >= NEAR
+
+    week = essentials(leads, TOP, PER_SECTION, repeats)
     # semana con pocas secciones: completar hasta 10 sin el tope por seccion
-    for it in pool:
-        if len(out) == TOP:
-            break
-        if it not in out:
-            out.append(it)
-    return sorted(out, key=_score, reverse=True)
+    return week if len(week) == TOP else essentials(leads, TOP, TOP, repeats)
 
 
 def build_digest(store_items, now, site_url, trends=None, glossary=None):
@@ -86,7 +94,7 @@ def build_digest(store_items, now, site_url, trends=None, glossary=None):
     end = now.strftime("%d %b %Y")
     subject = f"Pulso weekly, {end}: {week[0]['title'][:70]}" if week else f"Pulso weekly, {end}"
     lines = [
-        f"**The week in tech, {start} – {end}.** The {len(week)} stories most outlets covered, explained in one line each.",
+        f"**The week in tech, {start} – {end}.** The {len(week)} stories that mattered most, weighed by who covered them.",
         "",
     ]
     any_ai = False
@@ -94,7 +102,8 @@ def build_digest(store_items, now, site_url, trends=None, glossary=None):
         note = it.get("context") or it.get("summary") or ""
         any_ai |= bool(it.get("context"))
         src = it["sources"][0]["name"]
-        more = f" and {len(it['sources']) - 1} more" if len(it["sources"]) > 1 else ""
+        n = len(it.get("coverage") or it["sources"])
+        more = f" and {n - 1} more" if n > 1 else ""
         section = LABEL.get(it["categories"][0], "")
         lines += [f"### {i}. [{it['title']}]({it['url']})", ""]
         if note:
