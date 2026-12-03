@@ -98,6 +98,8 @@ python -m unittest discover tests -v             # tests, no network needed
 6. **Actions → Update news → Run workflow**.
 
 From then on it runs every 3 hours: tests, restore history, fetch, classify, add context, deploy.
+GitHub skips many cron runs, so each update schedules the next one (`next.yml`). This needs an
+environment called `update-timer` with a 175-minute wait timer (Settings → Environments); cron is only the backup.
 If a run fails, GitHub emails you; the page footer lists any source that didn't answer.
 
 ## Customise

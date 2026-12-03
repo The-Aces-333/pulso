@@ -1,0 +1,25 @@
+name: Schedule next update
+
+# GitHub drops most cron runs, so each update starts this workflow. The
+# "update-timer" environment holds the job for 175 minutes (no runner is used
+# while it waits) and then the job starts the next update.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+# Only one timer at a time: a newer update replaces the pending one.
+concurrency:
+  group: update-timer
+  cancel-in-progress: true
+
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    environment: update-timer
+    steps:
+      - name: Start the next update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main --repo "$GITHUB_REPOSITORY"
