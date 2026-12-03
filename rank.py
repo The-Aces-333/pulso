@@ -17,7 +17,7 @@ PER_SECTION = 4
 MAX_PAPERS = 1
 MAX_RELEASES = 1
 SAME_TOPIC = 0.24      # parecido minimo para contar dos titulares como la misma noticia
-NEAR_TOPIC = 0.08      # parecido desde el que dos esenciales serian repetitivas
+NEAR_TOPIC = 0.16      # parecido desde el que dos esenciales serian repetitivas
 
 # Nombres distintos del mismo medio.
 ALIAS = {"Bloomberg.com": "Bloomberg", "CNBC Tech": "CNBC", "WSJ": "The Wall Street Journal", "WIRED": "Wired",
@@ -28,19 +28,21 @@ ALIAS = {"Bloomberg.com": "Bloomberg", "CNBC Tech": "CNBC", "WSJ": "The Wall Str
 WEIGHT = {
     5: ["Reuters", "AP News", "BBC", "Bloomberg", "The New York Times", "Financial Times", "The Wall Street Journal",
         "The Guardian", "The Washington Post", "The Economist"],
-    4: ["CNBC", "NPR", "Nikkei Asia", "Axios", "Wired", "Fortune", "The Information", "MIT Technology Review"],
+    4: ["CNBC", "NPR", "Nikkei Asia", "Axios", "Wired", "Fortune", "The Information", "MIT Technology Review", "ABC News", "CBS News",
+        "NBC News", "CNN", "Politico", "The Atlantic"],
     3: ["The Verge", "Ars Technica", "TechCrunch", "The Register", "Forbes", "Business Insider", "VentureBeat",
-        "South China Morning Post", "BleepingComputer", "Krebs on Security", "The Record", "OpenAI News",
+        "South China Morning Post", "404 Media", "Rest of World", "New Scientist", "IEEE Spectrum",
+        "CyberScoop", "Schneier on Security", "Google DeepMind", "Platformer", "BleepingComputer", "Krebs on Security", "The Record", "OpenAI News",
         "Google AI Blog", "Cloudflare Blog"],
     1: ["Hacker News", "Lobsters", "HF Daily Papers", "arXiv cs.AI", "arXiv cs.CR", "Hackaday", "HotHardware",
-        "Notebookcheck", "Android Authority", "9to5Mac", "9to5Google", "PC Gamer", "Import AI", "Latent Space"],
+        "Notebookcheck", "Android Authority", "9to5Mac", "9to5Google", "PC Gamer", "Import AI", "Latent Space", "MacRumors", "Rust Blog", "Kubernetes Blog", "Pragmatic Engineer"],
 }
 _WEIGHT = {name: w for w, names in WEIGHT.items() for name in names}
 
 MINOR = re.compile(
     r"^\(pr\)|\bshow hn\b|\b(hands-on|review|wrapped|wallpapers?|calculator|app icon|emoji|beta \d|pixel fixes|watch faces?|"
     r"playstation|xbox|nintendo|slay the spire|gta|game engine|guitar|usb dac|unit conversions?|best \w+ (of|for)|"
-    r"podcast|newsletter|central bank|school phone|wall street|stock market|ai trade|beta|\[ainews\]|yikes|affair|girlfriend|boyfriend|divorce|outfit|weekly roundup|week in review|here's how|how i|my favou?rite|val kilmer|tv show|movie|film)\b", re.I)
+    r"podcast|newsletter|central bank|school phone|wall street|stock market|ai trade|beta|\[ainews\]|yikes|surprise appearance|jokes|buffett|bank of america|what you need to know|affair|girlfriend|boyfriend|divorce|outfit|weekly roundup|week in review|here's how|how i|my favou?rite|val kilmer|tv show|movie|film)\b", re.I)
 RUMOUR = re.compile(r"\b(tipster|leak(s|ed)?|rumou?r(s|ed)?|allegedly|could get|might get|may get|watered-down)\b", re.I)
 # movimientos de bolsa y columnas: cuentan, pero menos que el hecho que los causa
 STOCK = re.compile(r"\b(stock|shares|rally|etf|nasdaq|s&p|bearish|bullish|analysts?|selloff|buybacks?)\b", re.I)

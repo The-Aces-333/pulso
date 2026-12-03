@@ -3,6 +3,7 @@ y escribe site/data.json. Solo usa la libreria estandar de Python.
 
 Uso:  python fetch.py
 """
+import gzip
 import html
 import json
 import os
@@ -35,7 +36,8 @@ UA = "Mozilla/5.0 (compatible; TechPulseBot/1.0; +https://github.com)"
 def get(url, timeout=20):
     req = Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     with urlopen(req, timeout=timeout) as r:
-        return r.read()
+        raw = r.read()
+    return gzip.decompress(raw) if raw[:2] == b"" else raw
 
 
 def strip_html(text, limit=280):
@@ -460,7 +462,8 @@ def home_of(src):
 
 def source_weight(name):
     """Peso publico de la fuente. Las busquedas con varios medios no tienen uno: cuenta el de cada medio."""
-    single = {"Google News: Reuters": "Reuters", "Google News: AP": "AP News", "Google News: Bloomberg": "Bloomberg"}
+    single = {"Google News: Reuters": "Reuters", "Google News: AP": "AP News", "Google News: CNN": "CNN",
+              "Google News: Axios": "Axios", "Google News: Economist": "The Economist", "Google News: Nikkei": "Nikkei Asia"}
     if name.startswith("Google News") and name not in single:
         return None
     return weight(single.get(name, name))

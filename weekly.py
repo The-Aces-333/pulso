@@ -24,7 +24,7 @@ STORE = SITE / "weekly.json"
 DAYS = 7
 TOP = 10
 PER_SECTION = 3
-NEAR = 0.08             # dos temas mas parecidos que esto no salen a la vez en el email
+NEAR = 0.12             # dos temas mas parecidos que esto no salen a la vez en el email
 API = "https://api.buttondown.com/v1"
 LABEL = {"ia": "AI", "chips": "Chips & CPUs", "gpu": "GPUs", "mercados": "Markets", "software": "Software & dev",
          "seguridad": "Security", "gadgets": "Devices", "ciencia": "Research", "otros": "Other"}

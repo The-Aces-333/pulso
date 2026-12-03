@@ -18,6 +18,12 @@ def item(title, source="Test", summary="", hours_ago=1, url=None):
 
 
 class ParseTests(unittest.TestCase):
+    def test_gzip_feed_is_unpacked(self):
+        import gzip
+        with mock.patch.object(fetch, "urlopen") as op:
+            op.return_value.__enter__.return_value.read.return_value = gzip.compress(b"<rss/>")
+            self.assertEqual(fetch.get("https://x.com"), b"<rss/>")
+
     def test_rss_and_atom(self):
         rss = b"""<rss><channel><item><title>Hola &amp; adios</title><link>https://a.com/1</link>
                   <description>&lt;p&gt;Texto &lt;b&gt;largo&lt;/b&gt;&lt;/p&gt;</description>
